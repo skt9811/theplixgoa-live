@@ -8,6 +8,7 @@ export const HOST_NAME_MAP: Record<string, string> = {
   "harborcourt03@gmail.com": "Ghanshyam",
   "kanhaiharborcourt@gmail.com": "Kanhai",
   "skt9811@gmail.com": "Rohit",
+  "777kumarankur@gmail.com": "Ankur",
 };
 
 export function getHostDisplayName(email: string | null | undefined): string | null {

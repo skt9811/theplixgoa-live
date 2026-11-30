@@ -85,7 +85,7 @@ import {
   whatsappLink,
 } from "@/lib/seo";
 import { buildPropertyFaqs } from "@/lib/property-faqs";
-import { trackFunnelEvent } from "@/lib/gtag";
+import { currentPropertySlugFromPath, trackEvent, trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
 
 function addDaysISO(iso: string, days: number): string {
@@ -1173,6 +1173,7 @@ function PropertyDetail() {
 /** Opens a date input's native calendar (falls back to focus where
  * showPicker isn't supported). */
 function openDatePicker(id: string) {
+  trackEvent("check_availability_open", { property_slug: currentPropertySlugFromPath(), source: `property_${id}` });
   const el = document.getElementById(id) as HTMLInputElement | null;
   if (!el) return;
   el.scrollIntoView({ behavior: "smooth", block: "center" });

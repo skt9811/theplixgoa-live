@@ -29,7 +29,7 @@ import { blogSummariesQuery } from "@/lib/blog";
 import { chicoHeroImage, formatINR, resolveImages, todayISO, type Property } from "@/lib/plix";
 import { isMultiRoomProperty } from "@/lib/rates";
 import { SITE_PHONE_1 } from "@/lib/seo";
-import { trackFunnelEvent } from "@/lib/gtag";
+import { trackEvent, trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
 
 const EASE = [0.76, 0, 0.24, 1] as const;
@@ -72,7 +72,7 @@ const NAV = [
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
 /** Shared actions for every page built on the Saffron layout. */
-type SaffronActions = { openDrawer: (slug?: string) => void; openCallback: (context: string) => void };
+type SaffronActions = { openDrawer: (slug?: string, source?: string) => void; openCallback: (context: string) => void };
 const SaffronCtx = createContext<SaffronActions>({ openDrawer: () => undefined, openCallback: () => undefined });
 const useSaffron = () => useContext(SaffronCtx);
 
@@ -81,15 +81,21 @@ export function SaffronShell({ properties, children, ready = true }: { propertie
   const [drawer, setDrawer] = useState<string | null>(null); // preselected slug ("" = first)
   const [callback, setCallback] = useState<string | null>(null);
   const actions = useMemo<SaffronActions>(
-    () => ({ openDrawer: (slug = "") => setDrawer(slug), openCallback: (c) => setCallback(c) }),
+    () => ({
+      openDrawer: (slug = "", source = "unknown") => {
+        trackEvent("check_availability_open", { property_slug: slug || undefined, source });
+        setDrawer(slug);
+      },
+      openCallback: (c) => setCallback(c),
+    }),
     [],
   );
   return (
     <SaffronCtx.Provider value={actions}>
       <div className="saffron overflow-x-clip" style={{ background: C.ivory, color: C.ink }}>
-        <PillNav onCheck={() => setDrawer("")} ready={ready} />
+        <PillNav onCheck={() => actions.openDrawer("", "navbar")} ready={ready} />
         {children}
-        <HomeFooter properties={properties} onCheck={() => setDrawer("")} onInquire={() => setCallback("Planning a stay")} />
+        <HomeFooter properties={properties} onCheck={() => actions.openDrawer("", "footer")} onInquire={() => setCallback("Planning a stay")} />
         {drawer !== null && <BookingDrawer properties={properties} initialSlug={drawer} onClose={() => setDrawer(null)} />}
         <CallbackDialog open={callback !== null} onOpenChange={(o) => !o && setCallback(null)} context={callback ?? undefined} />
       </div>
@@ -278,6 +284,7 @@ function PillNav({ onCheck, ready }: { onCheck: () => void; ready: boolean }) {
         <div className="flex items-center gap-2">
           <Link
             to="/partner"
+            onClick={() => trackEvent("list_property_click", { source: "navbar" })}
             className="hidden rounded-full border border-white/25 px-4 py-2 text-[11px] uppercase tracking-[0.16em] text-white/90 transition-colors hover:bg-white/10 sm:inline-flex"
           >
             List your property
@@ -317,6 +324,7 @@ function PillNav({ onCheck, ready }: { onCheck: () => void; ready: boolean }) {
             ))}
             <Link
               to="/partner"
+              onClick={() => trackEvent("list_property_click", { source: "navbar_menu" })}
               className="mt-2 block rounded-full border border-white/25 px-4 py-2.5 text-center text-xs uppercase tracking-[0.16em] text-white"
             >
               List your property
@@ -651,7 +659,7 @@ const BAGA_D = smooth([ll(15.5585, 73.7462), ll(15.5615, 73.7575), ll(15.5575, 7
 // Diagonal through open water west of Anjuna/Baga (clear of the coordinates).
 const SEA_LABEL_D = smooth([ll(15.594, 73.709), ll(15.574, 73.7135), ll(15.552, 73.7225)]);
 
-function GoaMap({ activeVillage, count, onPick }: { activeVillage: string; count: (v: string) => number; onPick: (v: string) => void }) {
+function GoaMap({ activeVillage, count, onPick }: { activeVillage: string; count: (v: string) => number; onPick: (v: string, clicked?: boolean) => void }) {
   const reduce = useReducedMotion();
   const pins = VILLAGES.map((v) => ({ ...v, x: gx(v.lng), y: gy(v.lat) }));
   const activeIdx = pins.findIndex((p) => p.name === activeVillage);
@@ -751,7 +759,7 @@ function GoaMap({ activeVillage, count, onPick }: { activeVillage: string; count
         const n = count(p.name);
         const labelW = p.name.length * 9.6;
         return (
-          <g key={p.name} className="cursor-pointer" onClick={() => onPick(p.name)} onMouseEnter={() => onPick(p.name)}>
+          <g key={p.name} className="cursor-pointer" onClick={() => onPick(p.name, true)} onMouseEnter={() => onPick(p.name)}>
             {/* generous invisible hit area */}
             <rect x={p.x - 14} y={p.y - 16} width={labelW + 58} height="32" fill="transparent" />
             {on && <circle cx={p.x} cy={p.y} r="44" fill="url(#aura)" />}
@@ -779,7 +787,7 @@ function GoaMap({ activeVillage, count, onPick }: { activeVillage: string; count
 
 function CoastalMap({ properties }: { properties: Property[] }) {
   const { openDrawer } = useSaffron();
-  const onBook = (slug: string) => openDrawer(slug);
+  const onBook = (slug: string) => openDrawer(slug, "coastal_map");
   const byVillage = useMemo(() => {
     const m = new Map<string, Property[]>();
     for (const v of VILLAGES) m.set(v.name, properties.filter((p) => p.location === v.name));
@@ -789,9 +797,10 @@ function CoastalMap({ properties }: { properties: Property[] }) {
   const list = village === "All" ? properties : (byVillage.get(village) ?? []);
   const [slug, setSlug] = useState<string>(list[0]?.slug ?? "");
   const active = list.find((p) => p.slug === slug) ?? list[0];
-  const pick = (v: string) => {
+  const pick = (v: string, clicked = false) => {
     setVillage(v);
     const l = v === "All" ? properties : (byVillage.get(v) ?? []);
+    if (clicked) trackEvent("map_location_select", { location: v, property_count: l.length });
     setSlug(l[0]?.slug ?? "");
   };
   const v = VILLAGES.find((x) => x.name === (active?.location ?? village));
@@ -866,7 +875,7 @@ function CoastalMap({ properties }: { properties: Property[] }) {
               <button
                 key={t}
                 type="button"
-                onClick={() => pick(t)}
+                onClick={() => pick(t, true)}
                 className={`rounded-full border px-3.5 py-1.5 text-xs tracking-wide transition ${village === t ? "border-[#C99E57] bg-[#C99E57] text-[#141712]" : "border-white/20 text-white/80 hover:bg-white/10"}`}
               >
                 {t === "All" ? `All Locations (${count("All")})` : `${t} (${count(t)})`}
@@ -1377,7 +1386,7 @@ function HomeFooter({ properties, onCheck, onInquire }: { properties: Property[]
             </button>
           ))}
           <Link to="/stays" className="hover:text-white">All stays</Link>
-          <Link to="/partner" className="hover:text-white">List your property</Link>
+          <Link to="/partner" onClick={() => trackEvent("list_property_click", { source: "footer" })} className="hover:text-white">List your property</Link>
           <Link to="/contact" className="hover:text-white">Contact</Link>
           <Link to="/privacy" className="hover:text-white">Privacy</Link>
           <Link to="/terms" className="hover:text-white">Terms</Link>
@@ -1491,7 +1500,7 @@ function RetreatsBody({ properties }: { properties: Property[] }) {
                     </Link>
                     <button
                       type="button"
-                      onClick={() => openDrawer(p.slug)}
+                      onClick={() => openDrawer(p.slug, "retreats_catalog")}
                       className="flex-1 whitespace-nowrap rounded-full border border-black/15 px-3 py-2.5 text-[11px] font-medium uppercase tracking-[0.1em] hover:bg-black/5"
                     >
                       Check availability

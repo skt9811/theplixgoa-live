@@ -6,7 +6,7 @@ import { whatsappLink, SITE_ADDRESS_LINE } from "@/lib/seo";
 import { PROPERTIES } from "@/lib/plix";
 import { locationSlug } from "@/lib/locations";
 import { fetchSiteConfig, type SiteConfig } from "@/lib/site-config";
-import { trackFunnelEvent } from "@/lib/gtag";
+import { trackEvent, trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
 
 const DESTINATIONS = ["Vagator", "Assagao", "Morjim", "Candolim", "Anjuna"];
@@ -161,7 +161,7 @@ export function SiteFooter({ fabsOnly = false }: { fabsOnly?: boolean } = {}) {
                 <p className={colTitle}>About</p>
                 <div className="mt-4 grid gap-2.5 text-sm">
                   {ABOUT.map((l) => (
-                    <Link key={l.label} to={l.to} className={footLink}>
+                    <Link key={l.label} to={l.to} onClick={l.to === "/partner" ? () => trackEvent("list_property_click", { source: "footer" }) : undefined} className={footLink}>
                       {l.label}
                     </Link>
                   ))}

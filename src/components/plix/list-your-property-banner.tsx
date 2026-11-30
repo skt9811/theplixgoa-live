@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import { SmartImage } from "@/components/plix/smart-image";
 import { heroImage } from "@/lib/plix";
+import { trackEvent } from "@/lib/gtag";
 
 // Homepage teaser for the /partner owner-acquisition page (homepage palette).
 const benefits = [
@@ -55,6 +56,7 @@ export function ListYourPropertyBanner() {
             </ul>
             <Link
               to="/partner"
+              onClick={() => trackEvent("list_property_click", { source: "home_banner" })}
               className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#141712] px-7 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-[#ECE7DC] shadow-soft transition hover:bg-[#C99E57] hover:text-[#141712]"
             >
               List your villa now

@@ -7,6 +7,8 @@
 // its own lead_call/lead_whatsapp events specifically so "lead" can be
 // filtered/reported on in GA4 independently of the broader click_* funnel
 // events, without touching that existing instrumentation.
+import { currentPropertySlugFromPath, trackEvent } from "@/lib/gtag";
+
 export type LeadClickParams = {
   channel: "call" | "whatsapp";
   intent: "guest_booking" | "partner_onboarding" | "general";
@@ -48,6 +50,14 @@ export function trackLeadClick(params: LeadClickParams): void {
     }
   } catch {
     // Same — a tracking failure must never interfere with the actual CTA.
+  }
+
+  if (params.channel === "whatsapp") {
+    trackEvent("whatsapp_lead_click", {
+      property_slug: params.propertySlug || currentPropertySlugFromPath(),
+      lead_type: "whatsapp",
+      cta_location: params.ctaLocation,
+    });
   }
 
   if (typeof window.gtag === "function") {

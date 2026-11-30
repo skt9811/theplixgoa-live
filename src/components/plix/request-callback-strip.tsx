@@ -3,6 +3,7 @@ import { CircleCheck, PhoneCall } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SITE_PHONE_1 } from "@/lib/seo";
+import { currentPropertySlugFromPath, trackEvent } from "@/lib/gtag";
 
 const TIMES = ["Any time", "Morning (9 AM – 12 PM)", "Afternoon (12 – 4 PM)", "Evening (4 – 8 PM)"];
 const emptyForm = { name: "", phone: "", preferredTime: TIMES[0]!, note: "" };
@@ -26,6 +27,12 @@ export function CallbackDialog({
 
   useEffect(() => {
     if (open) {
+      // Every callback / offer-claim CTA on the site opens this dialog.
+      trackEvent("whatsapp_lead_click", {
+        property_slug: currentPropertySlugFromPath(),
+        lead_type: context?.startsWith("Offer enquiry") ? "offer_claim" : "callback_request",
+        ...(context?.startsWith("Offer enquiry") ? { offer: context.slice("Offer enquiry: ".length) } : {}),
+      });
       setSent(false);
       if (context) setForm((f) => (f.note ? f : { ...f, note: context }));
     }

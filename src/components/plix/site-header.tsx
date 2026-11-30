@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { LogOut, Menu, PhoneCall, User, X } from "lucide-react";
 import { CallbackDialog } from "@/components/plix/request-callback-strip";
+import { trackEvent } from "@/lib/gtag";
 import { useEffect, useState } from "react";
 import { SearchBar } from "@/components/plix/search-bar";
 import { AuthModal } from "@/components/plix/auth-modal";
@@ -114,7 +115,7 @@ export function SiteHeader() {
           </a>
 
           {links.map((l) => (
-            <Link key={l.to} to={l.to} activeProps={{ className: activeLinkClass }} className={linkClass}>
+            <Link key={l.to} to={l.to} onClick={l.to === "/partner" ? () => trackEvent("list_property_click", { source: "navbar" }) : undefined} activeProps={{ className: activeLinkClass }} className={linkClass}>
               {l.label}
             </Link>
           ))}
@@ -261,7 +262,10 @@ export function SiteHeader() {
               <Link
                 key={l.to}
                 to={l.to}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  if (l.to === "/partner") trackEvent("list_property_click", { source: "navbar_menu" });
+                  setOpen(false);
+                }}
                 className={`rounded-lg px-3 py-3 ${isHome ? "text-white/90 hover:bg-white/15" : "hover:bg-accent"}`}
               >
                 {l.label}

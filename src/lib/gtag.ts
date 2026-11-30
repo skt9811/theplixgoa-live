@@ -158,6 +158,28 @@ export function currentPropertySlugFromPath(): string | undefined {
  * consent denied, slow network, SSR) rather than throwing, matching
  * trackConversion()'s own safety contract above.
  */
+/** GA4 conversion events for the homepage / booking UI (see trackEvent). */
+export type ConversionEventName =
+  | "check_availability_open"
+  | "map_location_select"
+  | "whatsapp_lead_click"
+  | "list_property_click";
+
+/**
+ * Fires one GA4 conversion event. Non-blocking and safe anywhere: a no-op
+ * during SSR, when gtag hasn't loaded (ad blockers, consent, slow network)
+ * and on staff-only paths, and it never throws into the click handler.
+ */
+export function trackEvent(name: ConversionEventName, params: Record<string, string | number | undefined> = {}): void {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (isUntrackedPath(window.location.pathname)) return;
+  try {
+    window.gtag("event", name, { device: getDevice(), ...params });
+  } catch {
+    // Tracking must never interfere with the CTA itself.
+  }
+}
+
 export function trackFunnelEvent(
   name: FunnelEventName,
   params: { property_slug?: string; source?: string; [key: string]: unknown } = {},

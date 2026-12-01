@@ -14,7 +14,7 @@
 // website enquiries/sign-ups and Airbnb enquiries (falls back to the ops
 // group when unset). Each queued row stores its target group, so a message
 // always goes where it was meant to even if settings change meanwhile.
-import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, type AuthenticationState, type WASocket } from "@whiskeysockets/baileys";
+import makeWASocket, { Browsers, DisconnectReason, fetchLatestBaileysVersion, fetchLatestWaWebVersion, type AuthenticationState, type WASocket, type WAVersion } from "@whiskeysockets/baileys";
 import { waitUntil } from "@vercel/functions";
 import pino from "pino";
 import QRCode from "qrcode";
@@ -51,14 +51,40 @@ function statusCode(err: unknown): number | undefined {
   return (err as { output?: { statusCode?: number } } | undefined)?.output?.statusCode;
 }
 
+/**
+ * The WhatsApp Web version to announce at the handshake. WhatsApp refuses
+ * clients older than its cutoff with 405 "Connection Failure" (every alert
+ * failed this way from 1 Dec 2026, 07:08 IST, until this fix). The version is
+ * read live from web.whatsapp.com first: fetchLatestBaileysVersion() only
+ * reads Baileys' GitHub repo, which lagged behind the cutoff. Cached for an
+ * hour per instance so each alert doesn't pay for the lookup.
+ */
+let waVersionCache: { version: WAVersion; at: number } | null = null;
+async function currentWaVersion(): Promise<WAVersion | undefined> {
+  if (waVersionCache && Date.now() - waVersionCache.at < 3_600_000) return waVersionCache.version;
+  const withTimeout = <T>(p: Promise<T>) => Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 5_000))]);
+  for (const [source, lookup] of [
+    ["web.whatsapp.com", () => fetchLatestWaWebVersion({})],
+    ["baileys repo", () => fetchLatestBaileysVersion()],
+  ] as const) {
+    try {
+      const { version } = await withTimeout(lookup());
+      if (version?.length === 3) {
+        waVersionCache = { version, at: Date.now() };
+        return version;
+      }
+    } catch (err) {
+      console.warn(`[whatsapp] version lookup via ${source} failed:`, err instanceof Error ? err.message : err);
+    }
+  }
+  console.error("[whatsapp] could not look up the WhatsApp Web version; using Baileys' bundled one (may be refused with 405)");
+  return undefined;
+}
+
 /** Socket on the saved (Neon) session, or on a given in-memory state while pairing. */
 async function createSocket(memory?: AuthenticationState): Promise<{ sock: WASocket; registered: boolean }> {
   const { state, saveCreds } = memory ? { state: memory, saveCreds: async () => undefined } : await useNeonAuthState();
-  // Current WhatsApp Web version (an outdated one is a common cause of 401/405
-  // at the handshake); Baileys' bundled version if the lookup fails.
-  const version = await fetchLatestBaileysVersion()
-    .then((v) => v.version)
-    .catch(() => undefined);
+  const version = await currentWaVersion();
   const sock = makeWASocket({
     auth: state,
     logger,
@@ -93,7 +119,16 @@ async function withWhatsApp<T>(fn: (sock: WASocket) => Promise<T>, timeoutMs = 2
           clearTimeout(timer);
           const code = statusCode(u.lastDisconnect?.error);
           if (code === DisconnectReason.loggedOut) void clearWhatsAppAuth();
-          reject(new Error(code === DisconnectReason.loggedOut ? "WhatsApp logged this device out — pair again" : `WhatsApp connection closed (${code ?? "unknown"})`));
+          if (code === 405) waVersionCache = null; // re-check the version next time
+          reject(
+            new Error(
+              code === DisconnectReason.loggedOut
+                ? "WhatsApp logged this device out — pair again"
+                : code === 405
+                  ? "WhatsApp connection closed (405) — WhatsApp refused this client version"
+                  : `WhatsApp connection closed (${code ?? "unknown"})`,
+            ),
+          );
         }
       });
     });
@@ -131,13 +166,41 @@ export async function queueOps(text: string, group: AlertGroup = "ops"): Promise
 /** Queue an alert for the ops group and send it in the background. Never throws. */
 export async function notifyOps(text: string, group: AlertGroup = "ops"): Promise<void> {
   if (!(await queueOps(text, group))) return;
-  const sending = drainOpsOutbox().catch((err) => console.error("[whatsapp] send failed:", err instanceof Error ? err.message : err));
+  const sending = drainOpsOutbox()
+    .then((r) => {
+      if (r.skipped && r.skipped !== "another sender is running") console.error(`[whatsapp] alert queued but not sent: ${r.skipped} (${r.pending} pending)`);
+    })
+    .catch((err) => console.error(`[whatsapp] ALERT DELIVERY FAILED — queued in whatsapp_outbox for retry: ${err instanceof Error ? err.message : err}`));
   waitUntil(sending);
 }
 
 /** Sends every pending alert (oldest first). Returns how many went out. */
 /** Queue an alert for the leads group (enquiries, sign-ups, Airbnb). Never throws. */
 export const notifyLeads = (text: string) => notifyOps(text, "leads");
+
+/**
+ * WhatsApp can't report its own outage, so a failed connection pushes a PMS
+ * notification to admins/managers instead — at most once every 3 hours
+ * (tracked in whatsapp_sender_lease row 2) so an outage isn't a push storm.
+ */
+async function warnStaffWhatsAppDown(sql: NonNullable<ReturnType<typeof getWebDb>>, reason: string, pending: number): Promise<void> {
+  try {
+    await sql`INSERT INTO public.whatsapp_sender_lease (id, until) VALUES (2, now() - interval '1 day') ON CONFLICT (id) DO NOTHING`;
+    const [due] = await sql<{ id: number }[]>`
+      UPDATE public.whatsapp_sender_lease SET until = now() WHERE id = 2 AND until < now() - interval '3 hours' RETURNING id`;
+    if (!due) return;
+    const { sendStaffPushNotification } = await import("@/lib/pms-notifications.server");
+    await sendStaffPushNotification({
+      title: "WhatsApp alerts are not sending",
+      body: `${pending} alert${pending === 1 ? "" : "s"} waiting. ${reason}`.slice(0, 240),
+      channelId: "inquiries_channel",
+      requireTab: "inquiries",
+      data: { type: "whatsapp_down" },
+    });
+  } catch (err) {
+    console.error("[whatsapp] could not warn staff about the outage:", err instanceof Error ? err.message : err);
+  }
+}
 
 export async function drainOpsOutbox(): Promise<{ sent: number; pending: number; skipped?: string }> {
   const opsJid = groupJid("ops");
@@ -189,6 +252,7 @@ export async function drainOpsOutbox(): Promise<{ sent: number; pending: number;
       } catch (err) {
         const message = String(err instanceof Error ? err.message : err).slice(0, 500);
         await sql`UPDATE public.whatsapp_outbox SET attempts = attempts + 1, last_error = ${message} WHERE id = ANY(${rows.map((r) => r.id)}) AND sent_at IS NULL`;
+        await warnStaffWhatsAppDown(sql, message, await pendingCount());
         throw err;
       }
       if (failed) break;

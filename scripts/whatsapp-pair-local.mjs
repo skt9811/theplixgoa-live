@@ -8,7 +8,7 @@
 // After the scan WhatsApp closes the socket with 515 (restart required);
 // this reconnects on the same in-memory session until the connection opens,
 // then writes creds + every signal key to Neon, prints SAVED TO NEON, exits.
-import makeWASocket, { Browsers, BufferJSON, DisconnectReason, fetchLatestBaileysVersion, initAuthCreds } from "@whiskeysockets/baileys";
+import makeWASocket, { Browsers, BufferJSON, DisconnectReason, fetchLatestBaileysVersion, fetchLatestWaWebVersion, initAuthCreds } from "@whiskeysockets/baileys";
 import pino from "pino";
 import postgres from "postgres";
 import QRCode from "qrcode";
@@ -66,7 +66,8 @@ async function saveToNeon() {
 
 let version;
 try {
-  ({ version } = await fetchLatestBaileysVersion());
+  // Live web.whatsapp.com version first; the Baileys repo one can lag WhatsApp's cutoff (405).
+  ({ version } = await fetchLatestWaWebVersion({}).catch(() => fetchLatestBaileysVersion()));
 } catch {
   version = undefined;
 }

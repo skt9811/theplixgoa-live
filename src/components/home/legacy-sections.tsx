@@ -2,6 +2,7 @@
 // editorial (charcoal + ivory, Cormorant) design. Same content as before.
 import { Link } from "@tanstack/react-router";
 import {
+  ArrowRight,
   ArrowUpRight,
   BadgeIndianRupee,
   ConciergeBell,
@@ -28,6 +29,32 @@ function Heading({ eyebrow, title, sub, light = false }: { eyebrow: string; titl
 }
 
 /** The four booking reasons strip + the callback strip, under the hero. */
+/** Right under the hero: one tap from / to the stay type the visitor came
+ * for, so direct visitors move past the homepage straight away. */
+export function QuickJumpStrip() {
+  const chip =
+    "inline-flex min-h-[40px] items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white/90 transition-colors hover:border-[#C99E57]/60 hover:bg-white/[0.08] sm:text-sm";
+  const arrow = <ArrowRight className="size-3.5 text-[#C99E57]" aria-hidden />;
+  return (
+    <nav aria-label="Explore by stay type" className="border-t border-white/10 px-4 py-4 text-white sm:px-6" style={{ background: FOREST }}>
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-2.5 md:flex-row md:justify-center md:gap-4">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C99E57]">Explore by stay type</span>
+        <div className="flex w-full flex-wrap justify-center gap-2 md:w-auto">
+          <Link to="/stays/large-groups" className={chip}>
+            Large Groups (6–16 Guests) {arrow}
+          </Link>
+          <Link to="/stays/private-pool-villas" className={chip}>
+            Private Pool Villas {arrow}
+          </Link>
+          <Link to="/locations/$slug" params={{ slug: "morjim" }} className={chip}>
+            Boutique Beach Resorts {arrow}
+          </Link>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
 export function ValueRibbon() {
   const items = [
     { icon: BadgeIndianRupee, title: "Best Price Guaranteed", blurb: "Book direct & save 10–15%" },

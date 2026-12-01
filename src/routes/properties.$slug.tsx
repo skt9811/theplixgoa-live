@@ -89,6 +89,7 @@ import {
 import { buildPropertyFaqs } from "@/lib/property-faqs";
 import { currentPropertySlugFromPath, trackEvent, trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
+import { setInquiryPrefill } from "@/lib/inquiry-prefill";
 
 function addDaysISO(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -284,6 +285,12 @@ function PropertyDetail() {
   }, []);
   const [guests, setGuests] = useState(urlSearch.guests ?? 2);
   const [rooms, setRooms] = useState(urlSearch.rooms ?? 1);
+  // The inquiry form (CallbackDialog) opens pre-filled with whatever the
+  // guest has picked here; placeholder dates are never passed on.
+  useEffect(() => {
+    setInquiryPrefill({ checkIn: checkInChosen ? checkIn : "", checkOut: checkOutChosen ? checkOut : "", guests });
+    return () => setInquiryPrefill(null);
+  }, [checkIn, checkOut, checkInChosen, checkOutChosen, guests]);
   // Only meaningful for a property where scalesPriceByRooms is true
   // (Vivenda Chico) — every other property ignores this entirely.
   const [bookingMode, setBookingMode] = useState<"rooms" | "whole">("rooms");

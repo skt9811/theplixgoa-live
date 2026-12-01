@@ -6,6 +6,7 @@ import { PEAK_SEASON_HIGHLIGHTS } from "@/lib/blog-peak-season";
 import { resolveImages, type Property } from "@/lib/plix";
 import { isMultiRoomProperty } from "@/lib/rates";
 import { SmartImage } from "@/components/plix/smart-image";
+import { ContextualVillaBanner, contextualVillasFor } from "@/components/plix/contextual-villa-banner";
 
 // Blog posts about North Goa's coastline recommend a Plix stay in the area
 // they describe. Posts are rendered from HTML, so the cards are placed between
@@ -252,6 +253,27 @@ export function BlogArticleBody({
   /** Stays to feature mid-article in posts without a hand-picked card (the post's "Stay nearby" picks). */
   fallbackHighlight?: Property[];
 }) {
+  // Top-traffic guides: curated villa cards after the intro and before the
+  // conclusion, in place of the single mid-article card/banner.
+  const contextual = contextualVillasFor(slug, properties);
+  if (contextual.length > 0) {
+    const sections = html.split(/(?=<h2[\s>])/);
+    // Intro = everything before the first <h2>; conclusion = the last <h2> section.
+    const introEnd = sections.length > 1 ? 0 : -1;
+    const beforeConclusion = sections.length > 3 ? sections.length - 2 : -1;
+    return (
+      <article className="prose-blog">
+        {sections.map((section, i) => (
+          <Fragment key={i}>
+            <div dangerouslySetInnerHTML={{ __html: section }} />
+            {i === introEnd && <ContextualVillaBanner properties={contextual} placement="intro" postSlug={slug} />}
+            {i === beforeConclusion && <ContextualVillaBanner properties={contextual} placement="conclusion" postSlug={slug} />}
+          </Fragment>
+        ))}
+        {introEnd === -1 && <ContextualVillaBanner properties={contextual} placement="conclusion" postSlug={slug} />}
+      </article>
+    );
+  }
   const rules = INLINE_PICKS[slug] ?? [];
   const picked = (PEAK_SEASON_HIGHLIGHTS[slug] ?? [])
     .map((s) => properties.find((p) => p.slug === s))

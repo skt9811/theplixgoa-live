@@ -22,6 +22,7 @@ import { ArrowUpRight, Menu, Phone, X } from "lucide-react";
 import { CallbackDialog } from "@/components/plix/request-callback-strip";
 import {
   ListYourProperty,
+  QuickJumpStrip,
   TasteOfCollection,
   ValueRibbon,
 } from "@/components/home/legacy-sections";
@@ -113,6 +114,7 @@ export function SaffronHome({ properties, faqs }: { properties: Property[]; faqs
     <SaffronShell properties={properties} ready={ready}>
       <Preloader onDone={() => setReady(true)} />
       <Hero ready={ready} />
+      <QuickJumpStrip />
       <ValueRibbon />
       <CoastalMap properties={properties} />
       <TasteOfCollection properties={properties} />

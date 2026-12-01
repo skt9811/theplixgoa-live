@@ -7,6 +7,7 @@
 // its own lead_call/lead_whatsapp events specifically so "lead" can be
 // filtered/reported on in GA4 independently of the broader click_* funnel
 // events, without touching that existing instrumentation.
+import { startCallTap } from "@/lib/call-tap";
 import { currentPropertySlugFromPath, trackEvent } from "@/lib/gtag";
 
 export type LeadClickParams = {
@@ -51,6 +52,10 @@ export function trackLeadClick(params: LeadClickParams): void {
   } catch {
     // Same — a tracking failure must never interfere with the actual CTA.
   }
+
+  // Call taps: find out whether the dialer opened (see call-tap.ts); the
+  // "Didn't connect?" callback sheet follows from that.
+  if (params.channel === "call") startCallTap({ ctaLocation: params.ctaLocation, propertySlug: params.propertySlug ?? null });
 
   if (params.channel === "whatsapp") {
     trackEvent("whatsapp_lead_click", {

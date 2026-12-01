@@ -16,6 +16,7 @@ import appCss from "../styles.css?url";
 
 import { SiteHeader } from "@/components/plix/site-header";
 import { SiteFooter } from "@/components/plix/site-footer";
+import { CallbackSheet, GuestPhonePrompt } from "@/components/plix/guest-followups";
 import { Toaster } from "@/components/ui/sonner";
 import { BrandSplashScreen } from "@/components/plix/brand-splash-screen";
 import { CookieNotice } from "@/components/plix/cookie-notice";
@@ -498,6 +499,8 @@ function RootComponent() {
       </div>
       <Toaster position="top-center" richColors />
       <CookieNotice />
+      <GuestPhonePrompt />
+      <CallbackSheet />
       <SpeedInsights />
       <Analytics beforeSend={dropUntrackedVercelEvents} />
     </QueryClientProvider>

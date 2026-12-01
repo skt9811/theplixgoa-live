@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { PhoneField } from "@/components/plix/phone-field";
+import { validateGuestPhone } from "@/lib/guest-phone";
 import { createPortal } from "react-dom";
 import { CircleCheck as CheckCircle2, Loader as Loader2, Mail, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
@@ -28,6 +30,8 @@ export function AuthModal({ open, onClose, onSuccess }: Props) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phoneCc, setPhoneCc] = useState("91");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
@@ -40,6 +44,8 @@ export function AuthModal({ open, onClose, onSuccess }: Props) {
     setFullName("");
     setEmail("");
     setPassword("");
+    setPhoneCc("91");
+    setPhoneNumber("");
     setSubmitting(false);
     setGoogleLoading(false);
     setError("");
@@ -86,7 +92,13 @@ export function AuthModal({ open, onClose, onSuccess }: Props) {
       return;
     }
 
-    const result = await signUpWithPassword(email, password, fullName);
+    const phone = validateGuestPhone(phoneCc, phoneNumber);
+    if (!phone.ok) {
+      setSubmitting(false);
+      setError(phone.error);
+      return;
+    }
+    const result = await signUpWithPassword(email, password, fullName, phone.phone);
     setSubmitting(false);
     if (!result.success) {
       setError(result.error ?? "Sign-up failed. Please try again.");
@@ -221,6 +233,22 @@ export function AuthModal({ open, onClose, onSuccess }: Props) {
                     autoComplete="email"
                   />
                 </label>
+                {mode === "signup" && (
+                  <div className="block text-sm font-medium text-foreground">
+                    Mobile / WhatsApp number
+                    <PhoneField
+                      countryCode={phoneCc}
+                      number={phoneNumber}
+                      onCountryCode={setPhoneCc}
+                      onNumber={setPhoneNumber}
+                      className="mt-0"
+                      inputClassName={input.replace("w-full ", "")}
+                    />
+                    <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                      So our team can reach you about your stay.
+                    </span>
+                  </div>
+                )}
                 <label className="block text-sm font-medium text-foreground">
                   Password
                   <input

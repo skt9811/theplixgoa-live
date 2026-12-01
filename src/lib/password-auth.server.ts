@@ -87,18 +87,57 @@ export async function findUserByEmail(email: string): Promise<UserRow | null> {
   return rows[0] ?? null;
 }
 
-export async function createUserWithPassword(email: string, password: string, name: string): Promise<UserRow> {
+// Guest mobile number on the account ("+<country><number>", see
+// guest-phone.ts). Added in place: the users table predates it.
+let phoneColumnReady: Promise<void> | null = null;
+export function ensureUserPhoneColumn(): Promise<void> {
+  const pool = getAuthPool();
+  if (!pool) return Promise.resolve();
+  if (!phoneColumnReady) {
+    phoneColumnReady = pool
+      .query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone text`)
+      .then(() => undefined)
+      .catch((err: unknown) => {
+        phoneColumnReady = null;
+        throw err;
+      });
+  }
+  return phoneColumnReady;
+}
+
+export async function getUserPhone(email: string): Promise<string | null> {
+  const pool = getAuthPool();
+  if (!pool) return null;
+  await ensureUserPhoneColumn();
+  const { rows } = await pool.query<{ phone: string | null }>(`SELECT phone FROM users WHERE TRIM(LOWER(email)) = TRIM(LOWER($1)) LIMIT 1`, [email]);
+  return rows[0]?.phone ?? null;
+}
+
+/** Saves the phone; returns the account's name (null if no such account). */
+export async function setUserPhone(email: string, phone: string): Promise<{ name: string | null; email: string } | null> {
+  const pool = getAuthPool();
+  if (!pool) return null;
+  await ensureUserPhoneColumn();
+  const { rows } = await pool.query<{ name: string | null; email: string }>(
+    `UPDATE users SET phone = $2 WHERE TRIM(LOWER(email)) = TRIM(LOWER($1)) RETURNING name, email`,
+    [email, phone],
+  );
+  return rows[0] ?? null;
+}
+
+export async function createUserWithPassword(email: string, password: string, name: string, phone: string | null = null): Promise<UserRow> {
   const pool = getAuthPool();
   if (!pool) throw new Error("DATABASE_URL not configured on the server.");
+  await ensureUserPhoneColumn();
   const passwordHash = await hashPassword(password);
   const { rows } = await pool.query<UserRow>(
-    `INSERT INTO users (name, email, "emailVerified", password_hash) VALUES ($1, TRIM(LOWER($2)), now(), $3)
+    `INSERT INTO users (name, email, "emailVerified", password_hash, phone) VALUES ($1, TRIM(LOWER($2)), now(), $3, $4)
      RETURNING id, name, email, image, password_hash`,
-    [name, email, passwordHash],
+    [name, email, passwordHash, phone],
   );
   const row = rows[0];
   if (!row) throw new Error("Insert returned no row");
   // New guest account → PMS → Leads (website and mobile email sign-up).
-  await saveLead({ type: "signup", name: row.name || row.email, email: row.email, details: { method: "Email & password" } });
+  await saveLead({ type: "signup", name: row.name || row.email, email: row.email, phone, details: { method: "Email & password" } });
   return row;
 }

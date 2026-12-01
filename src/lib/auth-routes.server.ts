@@ -3,6 +3,7 @@
 // and /api/auth/logout — the Google OAuth routes (/api/auth/signin/google,
 // /api/auth/callback/google, /api/auth/session, /api/auth/signout) are
 // handled separately by Auth.js itself via StartAuthJS (see auth.server.ts).
+import { parseGuestPhone } from "@/lib/guest-phone";
 import {
   buildSessionCookie,
   clearSessionCookie,
@@ -68,6 +69,8 @@ export async function handlePasswordSignUp(req: Request): Promise<Response> {
   const fullName = typeof (body as { fullName?: unknown })?.fullName === "string" ? (body as { fullName: string }).fullName.trim() : "";
 
   if (!email || !password) return json({ success: false, error: "Email and password are required." }, 400);
+  const phone = parseGuestPhone((body as { phone?: unknown })?.phone);
+  if (!phone) return json({ success: false, error: "Please enter a valid mobile number." }, 400);
   if (password.length < MIN_PASSWORD_LENGTH) {
     return json({ success: false, error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` }, 400);
   }
@@ -79,7 +82,7 @@ export async function handlePasswordSignUp(req: Request): Promise<Response> {
 
   let user;
   try {
-    user = await createUserWithPassword(email, password, fullName);
+    user = await createUserWithPassword(email, password, fullName, phone);
   } catch (err) {
     console.error("[handlePasswordSignUp] insert failed:", err instanceof Error ? err.message : err);
     return json({ success: false, error: "Sign-up failed. Please try again." }, 500);

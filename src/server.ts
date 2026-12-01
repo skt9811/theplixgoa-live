@@ -10,6 +10,7 @@ import { handlePartnerInquiryRequest } from "./lib/partner-inquiry.server";
 import { handleCallbackRequest } from "./lib/callback-request.server";
 import { handleWhatsAppRoute } from "./lib/whatsapp/routes.server";
 import { handleTrackLeadRequest } from "./lib/track-lead.server";
+import { handleAccountPhone, handleCallTap, handleInstantCallback } from "./lib/guest-leads.server";
 import { createHash } from "node:crypto";
 import { handleSitemapRequest } from "./lib/sitemap.server";
 import { handleBlogCoverRequest } from "./lib/blog-cover.server";
@@ -307,6 +308,30 @@ const app = {
       } catch (error) {
         console.error("[whatsapp] route error:", error);
         return new Response(JSON.stringify({ error: "Internal error" }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
+    if (url.pathname === "/api/account/phone") {
+      try {
+        return await handleAccountPhone(request);
+      } catch (error) {
+        console.error("[account-phone] unhandled error:", error);
+        return new Response(JSON.stringify({ error: "Internal error" }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
+    if (url.pathname === "/api/leads/call-tap") {
+      try {
+        return await handleCallTap(request);
+      } catch (error) {
+        console.error("[call-tap] unhandled error:", error);
+        return new Response(null, { status: 204 });
+      }
+    }
+    if (url.pathname === "/api/leads/callback-request") {
+      try {
+        return await handleInstantCallback(request);
+      } catch (error) {
+        console.error("[instant-callback] unhandled error:", error);
+        return new Response(JSON.stringify({ success: false, reason: "Internal error" }), { status: 500, headers: { "Content-Type": "application/json" } });
       }
     }
     if (url.pathname === "/api/track-lead") {

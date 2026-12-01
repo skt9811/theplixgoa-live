@@ -19,6 +19,7 @@ import { waitUntil } from "@vercel/functions";
 import pino from "pino";
 import QRCode from "qrcode";
 import { getWebDb } from "@/lib/pms-db.server";
+import { formatGuestPhone, waMeLink } from "@/lib/guest-phone";
 import { clearWhatsAppAuth, isWhatsAppPaired, memoryAuthState, persistAuthState, useNeonAuthState } from "@/lib/whatsapp/neon-auth.server";
 
 type Sql = NonNullable<ReturnType<typeof getWebDb>>;
@@ -384,14 +385,57 @@ const LEAD_TITLES: Record<string, string> = {
 };
 
 export function leadAlert(lead: { type: string; name: string; phone?: string | null; email?: string | null; property?: string | null; message?: string | null; details?: Record<string, unknown> }): string {
-  const lines = [`🆕 *${LEAD_TITLES[lead.type] ?? "New lead"}*`, `👤 ${lead.name}`];
-  if (lead.phone) lines.push(`📞 ${lead.phone}`);
+  const title =
+    lead.details?.["instant"] === true
+      ? "🚨 *Instant Callback Requested*"
+      : lead.details?.["phoneAdded"] === true
+        ? "📱 *Guest added their mobile number*"
+        : `🆕 *${LEAD_TITLES[lead.type] ?? "New lead"}*`;
+  const lines = [title, `👤 ${lead.name}`];
+  if (lead.phone) {
+    lines.push(`📞 ${formatGuestPhone(lead.phone) ?? lead.phone}`);
+    const wa = waMeLink(lead.phone);
+    if (wa) lines.push(`💬 ${wa}`);
+  } else if (lead.type === "signup") {
+    lines.push("📞 Mobile not given yet (asked on their next visit)");
+  }
+  const page = lead.details?.["page"];
+  if (typeof page === "string" && page) lines.push(`📄 ${page}`);
   if (lead.email && lead.email !== lead.name) lines.push(`✉️ ${lead.email}`);
   if (lead.property) lines.push(`🏠 ${lead.property}`);
   const time = lead.details?.["preferredTime"];
   if (typeof time === "string" && time) lines.push(`🕒 Best time: ${time}`);
   if (lead.message) lines.push(`💬 ${lead.message.length > 400 ? `${lead.message.slice(0, 400)}…` : lead.message}`);
   lines.push(`🕐 ${now()}`, "→ theplixgoa.com/pms/leads");
+  return lines.join("\n");
+}
+
+/** One Call-button tap, after the dialler check (see call-tap.ts). */
+export function callTapAlert(t: {
+  dialed: boolean;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  page: string;
+  ctaLocation: string;
+  propertySlug: string | null;
+  deviceType: string;
+}): string {
+  const lines = [t.dialed ? "📞 *Call Tap (Dialer Opened)*" : "⚠️ *Call Tap (Not Dialed)*"];
+  if (t.name || t.email) {
+    lines.push(`👤 ${t.name || t.email}${t.name && t.email ? ` · ${t.email}` : ""}`);
+    if (t.phone) {
+      lines.push(`📞 ${formatGuestPhone(t.phone) ?? t.phone}`);
+      const wa = waMeLink(t.phone);
+      if (wa) lines.push(`💬 ${wa}`);
+    }
+  } else {
+    lines.push("👤 Visitor (not signed in)");
+  }
+  if (t.propertySlug) lines.push(`🏠 ${propertyLabel(t.propertySlug)}`);
+  lines.push(`📄 ${t.page} · ${t.ctaLocation} · ${t.deviceType}`);
+  if (!t.dialed) lines.push("ℹ️ The phone dialer did not open — they may need a callback.");
+  lines.push(`🕐 ${now()}`);
   return lines.join("\n");
 }
 

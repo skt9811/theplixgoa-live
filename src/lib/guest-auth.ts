@@ -117,7 +117,7 @@ export function validatePassword(password: string): string | null {
   return null;
 }
 
-export async function signUpWithPassword(email: string, password: string, fullName: string): Promise<SignUpResult> {
+export async function signUpWithPassword(email: string, password: string, fullName: string, phone: string): Promise<SignUpResult> {
   const passwordError = validatePassword(password);
   if (passwordError) {
     return { success: false, error: passwordError };
@@ -126,7 +126,7 @@ export async function signUpWithPassword(email: string, password: string, fullNa
     const res = await fetch("/api/auth/password-signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, fullName }),
+      body: JSON.stringify({ email, password, fullName, phone }),
     });
     const result = (await res.json()) as AuthResult;
     if (!result.success) return { success: false, error: result.error ?? "Sign-up failed. Please try again." };

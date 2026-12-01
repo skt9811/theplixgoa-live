@@ -15,6 +15,7 @@
 // Google flows already write to (see password-auth.server.ts), and issues a
 // bearer JWT the app attaches to subsequent requests — the mobile equivalent
 // of the session cookie, since cookies aren't a usable primitive here.
+import { parseGuestPhone } from "@/lib/guest-phone";
 import { saveLead } from "@/lib/leads.server";
 import { jwtVerify, SignJWT } from "jose";
 import { getAuthPool } from "@/lib/auth.server";
@@ -220,7 +221,8 @@ export async function handleMobileEmailSignUp(req: Request): Promise<Response> {
 
   let user;
   try {
-    user = await createUserWithPassword(email, password, name);
+    // Optional here: the guest app may not send a phone yet.
+    user = await createUserWithPassword(email, password, name, parseGuestPhone((body as { phone?: unknown })?.phone));
   } catch (err) {
     console.error("[handleMobileEmailSignUp] insert failed:", err instanceof Error ? err.message : err);
     return mobileJson(req, { success: false, error: "Sign-up failed. Please try again." }, 500);

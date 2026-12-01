@@ -73,8 +73,12 @@ export async function insertLeadClick(input: LeadClickInput): Promise<boolean> {
     `;
     // WhatsApp the ops group. Dynamic import (like postgres above) keeps
     // Baileys out of anything a client bundle can reach.
-    const { clickAlert, notifyOps } = await import("@/lib/whatsapp/ops-alerts.server");
-    await notifyOps(clickAlert(input));
+    // Calls are alerted by /api/leads/call-tap instead (it knows whether
+    // the dialer opened), so only WhatsApp taps are alerted here.
+    if (input.channel !== "call") {
+      const { clickAlert, notifyOps } = await import("@/lib/whatsapp/ops-alerts.server");
+      await notifyOps(clickAlert(input));
+    }
     return true;
   } catch (err) {
     console.error("[lead-clicks] insert failed:", err instanceof Error ? err.message : err);

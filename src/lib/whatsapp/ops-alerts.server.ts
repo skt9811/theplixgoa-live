@@ -387,7 +387,7 @@ const LEAD_TITLES: Record<string, string> = {
 export function leadAlert(lead: { type: string; name: string; phone?: string | null; email?: string | null; property?: string | null; message?: string | null; details?: Record<string, unknown> }): string {
   const title =
     lead.details?.["instant"] === true
-      ? "🚨 *Instant Callback Requested*"
+      ? "🚨 *Callback Requested*"
       : lead.details?.["phoneAdded"] === true
         ? "📱 *Guest added their mobile number*"
         : `🆕 *${LEAD_TITLES[lead.type] ?? "New lead"}*`;
@@ -421,7 +421,7 @@ export function callTapAlert(t: {
   propertySlug: string | null;
   deviceType: string;
 }): string {
-  const lines = [t.dialed ? "📞 *Call Tap (Dialer Opened)*" : "⚠️ *Call Tap (Not Dialed)*"];
+  const lines = [`📞 *Concierge Call Tap* · ${t.dialed ? "Dialer Opened" : "⚠️ Dialer Not Opened"}`];
   if (t.name || t.email) {
     lines.push(`👤 ${t.name || t.email}${t.name && t.email ? ` · ${t.email}` : ""}`);
     if (t.phone) {

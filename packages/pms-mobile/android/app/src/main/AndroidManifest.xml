@@ -44,6 +44,18 @@
                 <data android:scheme="com.plix.pms" android:host="oauth-callback" />
             </intent-filter>
 
+            <!-- Android App Links: WhatsApp alert links such as
+                 https://theplixgoa.com/pms/inquiries?id=… open straight in
+                 this app (verified via theplixgoa.com/.well-known/assetlinks.json)
+                 instead of Chrome. __root.tsx's appUrlOpen / getLaunchUrl
+                 handlers load the exact /pms page in the WebView. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="theplixgoa.com" android:pathPrefix="/pms" />
+            </intent-filter>
+
         </activity>
 
         <!-- exported="true": a pinned Home Screen shortcut (AirbnbHostPlugin's

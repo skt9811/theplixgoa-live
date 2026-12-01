@@ -11,7 +11,7 @@ import { saveLead } from "@/lib/leads.server";
 import { getUserPhone, setUserPhone } from "@/lib/password-auth.server";
 import { getWebDb } from "@/lib/pms-db.server";
 import { getSessionFromRequest } from "@/lib/session-cookie.server";
-import { callTapAlert, leadAlert, notifyLeads, notifyOps } from "@/lib/whatsapp/ops-alerts.server";
+import { callTapAlert, leadAlert, notifyLeads } from "@/lib/whatsapp/ops-alerts.server";
 
 type Sql = NonNullable<ReturnType<typeof getWebDb>>;
 
@@ -104,7 +104,13 @@ export async function handleAccountPhone(req: Request): Promise<Response> {
 
   const phone = parseGuestPhone((await readBody(req))["phone"]);
   if (!phone) return json({ error: "Please enter a valid mobile number." }, 400);
-  const account = await setUserPhone(guest.email, phone);
+  let account: Awaited<ReturnType<typeof setUserPhone>> = null;
+  try {
+    account = await setUserPhone(guest.email, phone);
+  } catch (err) {
+    console.error("[account-phone] save failed:", err instanceof Error ? err.message : err);
+    return json({ error: "Could not save your number. Please try again." }, 500);
+  }
   if (!account) return json({ error: "Account not found" }, 404);
 
   // First phone on this account (e.g. a Google sign-up): fill it into the
@@ -116,7 +122,11 @@ export async function handleAccountPhone(req: Request): Promise<Response> {
     } catch (err) {
       console.error("[account-phone] could not update the sign-up lead:", err instanceof Error ? err.message : err);
     }
-    await notifyLeads(leadAlert({ type: "signup", name: account.name || account.email, email: account.email, phone, details: { phoneAdded: true } }));
+    try {
+      await notifyLeads(leadAlert({ type: "signup", name: account.name || account.email, email: account.email, phone, details: { phoneAdded: true } }));
+    } catch (err) {
+      console.error("[account-phone] alert failed:", err instanceof Error ? err.message : err);
+    }
   }
   return json({ success: true, phone });
 }
@@ -142,7 +152,8 @@ export async function handleCallTap(req: Request): Promise<Response> {
       ip: ipHash(req),
     };
     if (await logAndCheck(sql, row, 4)) {
-      await notifyOps(
+      // Leads group: a concierge call tap is a lead.
+      await notifyLeads(
         callTapAlert({ dialed: outcome === "dialer_opened", name: row.name, phone: row.phone, email: row.email, page: row.page, ctaLocation: row.cta, propertySlug: row.slug, deviceType: row.device }),
       );
     }

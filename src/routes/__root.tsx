@@ -16,6 +16,7 @@ import appCss from "../styles.css?url";
 
 import { SiteHeader } from "@/components/plix/site-header";
 import { SiteFooter } from "@/components/plix/site-footer";
+import { PmsAppHandoffBanner } from "@/components/pms/pms-app-handoff";
 import { CallbackSheet, GuestPhonePrompt } from "@/components/plix/guest-followups";
 import { Toaster } from "@/components/ui/sonner";
 import { BrandSplashScreen } from "@/components/plix/brand-splash-screen";
@@ -432,11 +433,31 @@ function RootComponent() {
     let handle: { remove: () => void } | undefined;
     void import("@capacitor/app").then(({ App }) => {
       if (cancelled) return;
+      // Cold start from an App Link: the WebView opens on /pms/login (see
+      // capacitor.config.ts), so move to the linked page once per launch.
+      void App.getLaunchUrl()
+        .then((launch) => {
+          if (cancelled || !launch?.url) return;
+          const url = new URL(launch.url);
+          if (url.protocol !== "https:" || url.hostname !== "theplixgoa.com" || !url.pathname.startsWith("/pms")) return;
+          const target = url.pathname + url.search;
+          if (sessionStorage.getItem("plix_pms_launch_url_done") === launch.url) return;
+          sessionStorage.setItem("plix_pms_launch_url_done", launch.url);
+          if (target !== window.location.pathname + window.location.search) window.location.href = target;
+        })
+        .catch(() => undefined);
       void App.addListener("appUrlOpen", (data: { url: string }) => {
         let url: URL;
         try {
           url = new URL(data.url);
         } catch {
+          return;
+        }
+        // App Link (https://theplixgoa.com/pms/…, e.g. from a WhatsApp
+        // alert) while the app is already running: load that exact page.
+        if (url.protocol === "https:" && url.hostname === "theplixgoa.com" && url.pathname.startsWith("/pms")) {
+          const target = url.pathname + url.search;
+          if (target !== window.location.pathname + window.location.search) window.location.href = target;
           return;
         }
         if (url.protocol !== "com.plix.pms:" || url.hostname !== "oauth-callback") return;
@@ -470,6 +491,7 @@ function RootComponent() {
           <Outlet />
         </div>
         <BrandSplashScreen ready={isPmsRoute ? pmsSplashReady : portalSplashReady} />
+        {isPmsRoute && <PmsAppHandoffBanner />}
         <Toaster position="top-center" richColors />
         <SpeedInsights />
         <Analytics beforeSend={dropUntrackedVercelEvents} />

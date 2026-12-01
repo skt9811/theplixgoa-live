@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { consumePmsReturnTo, rememberPmsReturnTo } from "@/lib/pms-return-to";
 import { getMemberProperties } from "@/lib/pms-groups";
 import {
   clearPmsBoot,
@@ -8,7 +9,7 @@ import {
   writePmsBoot,
 } from "@/lib/pms-data-cache";
 import { toast } from "sonner";
-import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { PmsShell } from "@/components/pms/pms-shell";
 import { PmsBackButton } from "@/components/pms/pms-back-button";
 import { PmsContext } from "@/components/pms/pms-context";
@@ -42,6 +43,7 @@ const PROPERTY_KEY = PMS_PROPERTY_STORAGE_KEY;
 function PmsLayout() {
   usePmsBrandedHead();
   const navigate = useNavigate();
+  const router = useRouter();
   const [user, setUser] = useState<PmsUser | null>(null);
   const authed = user !== null;
   const pathname = useRouterState({ select: (st) => st.location.pathname });
@@ -141,6 +143,10 @@ function PmsLayout() {
         const saved = readPmsBoot<PmsUser, PmsProperty>();
         if (saved && (saved.user.id ?? saved.user.name) !== (sessionUser.id ?? sessionUser.name)) clearPmsCache();
         setUser(sessionUser);
+        // Signed in after following a link to a specific page (e.g. a
+        // WhatsApp alert's /pms/inquiries?id=…): go there, not the dashboard.
+        const back = consumePmsReturnTo();
+        if (back && back !== window.location.pathname + window.location.search) router.history.push(back);
         // Reaching this means the dashboard is really the right screen to
         // show, so the native splash (see capacitor.config.ts's
         // launchAutoHide: false) can come down now.
@@ -174,14 +180,18 @@ function PmsLayout() {
           markPmsSessionRejected();
           clearPmsBoot();
           clearPmsCache();
+          rememberPmsReturnTo();
           void navigate({ to: "/pms/login" });
           return;
         }
         // Couldn't reach the server: stay on the saved session if we opened
         // from one (screens show their saved data); otherwise sign in.
-        if (!startedFromSaved.current) void navigate({ to: "/pms/login" });
+        if (!startedFromSaved.current) {
+          rememberPmsReturnTo();
+          void navigate({ to: "/pms/login" });
+        }
       });
-  }, [navigate]);
+  }, [navigate, router]);
 
   const saveTheme = useCallback((theme: ThemePreference) => {
     void pms("settings", {

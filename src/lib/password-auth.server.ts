@@ -7,6 +7,7 @@
 // /api/auth/session check (Auth.js's own endpoint) correctly reads sessions
 // from either login path.
 import { saveLead } from "@/lib/leads.server";
+import { phoneCountryCode } from "@/lib/guest-phone";
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { encode as encodeSessionJwt } from "@auth/core/jwt";
@@ -95,7 +96,7 @@ export function ensureUserPhoneColumn(): Promise<void> {
   if (!pool) return Promise.resolve();
   if (!phoneColumnReady) {
     phoneColumnReady = pool
-      .query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone text`)
+      .query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS phone text, ADD COLUMN IF NOT EXISTS country_code text DEFAULT '+91'`)
       .then(() => undefined)
       .catch((err: unknown) => {
         phoneColumnReady = null;
@@ -119,8 +120,8 @@ export async function setUserPhone(email: string, phone: string): Promise<{ name
   if (!pool) return null;
   await ensureUserPhoneColumn();
   const { rows } = await pool.query<{ name: string | null; email: string }>(
-    `UPDATE users SET phone = $2 WHERE TRIM(LOWER(email)) = TRIM(LOWER($1)) RETURNING name, email`,
-    [email, phone],
+    `UPDATE users SET phone = $2, country_code = $3 WHERE TRIM(LOWER(email)) = TRIM(LOWER($1)) RETURNING name, email`,
+    [email, phone, phoneCountryCode(phone)],
   );
   return rows[0] ?? null;
 }
@@ -131,9 +132,9 @@ export async function createUserWithPassword(email: string, password: string, na
   await ensureUserPhoneColumn();
   const passwordHash = await hashPassword(password);
   const { rows } = await pool.query<UserRow>(
-    `INSERT INTO users (name, email, "emailVerified", password_hash, phone) VALUES ($1, TRIM(LOWER($2)), now(), $3, $4)
+    `INSERT INTO users (name, email, "emailVerified", password_hash, phone, country_code) VALUES ($1, TRIM(LOWER($2)), now(), $3, $4, $5)
      RETURNING id, name, email, image, password_hash`,
-    [name, email, passwordHash, phone],
+    [name, email, passwordHash, phone, phone ? phoneCountryCode(phone) : "+91"],
   );
   const row = rows[0];
   if (!row) throw new Error("Insert returned no row");

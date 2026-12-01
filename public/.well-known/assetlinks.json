@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.plix.pms",
+      "sha256_cert_fingerprints": [
+        "E1:09:1B:B1:37:72:48:D8:FE:07:9F:06:47:EF:F2:8F:D9:A1:2C:FE:40:4C:A3:75:21:C9:4A:B2:97:F9:43:6D"
+      ]
+    }
+  }
+]

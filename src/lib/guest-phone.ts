@@ -73,3 +73,12 @@ export function waMeLink(raw: string | null | undefined): string | null {
   const d = guestPhoneDigits(raw);
   return d ? `https://wa.me/${d}` : null;
 }
+
+/** "+91" for "+919876543210" (longest known code first; "+91" if unknown). */
+export function phoneCountryCode(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  const cc = PHONE_COUNTRY_CODES.map((c) => c.code)
+    .sort((a, b) => b.length - a.length)
+    .find((c) => digits.startsWith(c));
+  return `+${cc ?? "91"}`;
+}

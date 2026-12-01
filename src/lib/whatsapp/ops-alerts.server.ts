@@ -178,30 +178,6 @@ export async function notifyOps(text: string, group: AlertGroup = "ops"): Promis
 /** Queue an alert for the leads group (enquiries, sign-ups, Airbnb). Never throws. */
 export const notifyLeads = (text: string) => notifyOps(text, "leads");
 
-/**
- * WhatsApp can't report its own outage, so a failed connection pushes a PMS
- * notification to admins/managers instead — at most once every 3 hours
- * (tracked in whatsapp_sender_lease row 2) so an outage isn't a push storm.
- */
-async function warnStaffWhatsAppDown(sql: NonNullable<ReturnType<typeof getWebDb>>, reason: string, pending: number): Promise<void> {
-  try {
-    await sql`INSERT INTO public.whatsapp_sender_lease (id, until) VALUES (2, now() - interval '1 day') ON CONFLICT (id) DO NOTHING`;
-    const [due] = await sql<{ id: number }[]>`
-      UPDATE public.whatsapp_sender_lease SET until = now() WHERE id = 2 AND until < now() - interval '3 hours' RETURNING id`;
-    if (!due) return;
-    const { sendStaffPushNotification } = await import("@/lib/pms-notifications.server");
-    await sendStaffPushNotification({
-      title: "WhatsApp alerts are not sending",
-      body: `${pending} alert${pending === 1 ? "" : "s"} waiting. ${reason}`.slice(0, 240),
-      channelId: "inquiries_channel",
-      requireTab: "inquiries",
-      data: { type: "whatsapp_down" },
-    });
-  } catch (err) {
-    console.error("[whatsapp] could not warn staff about the outage:", err instanceof Error ? err.message : err);
-  }
-}
-
 export async function drainOpsOutbox(): Promise<{ sent: number; pending: number; skipped?: string }> {
   const opsJid = groupJid("ops");
   const sql = getWebDb();
@@ -252,7 +228,7 @@ export async function drainOpsOutbox(): Promise<{ sent: number; pending: number;
       } catch (err) {
         const message = String(err instanceof Error ? err.message : err).slice(0, 500);
         await sql`UPDATE public.whatsapp_outbox SET attempts = attempts + 1, last_error = ${message} WHERE id = ANY(${rows.map((r) => r.id)}) AND sent_at IS NULL`;
-        await warnStaffWhatsAppDown(sql, message, await pendingCount());
+        console.error(`[whatsapp] ALERT DELIVERY FAILED (${await pendingCount()} pending): ${message}`);
         throw err;
       }
       if (failed) break;

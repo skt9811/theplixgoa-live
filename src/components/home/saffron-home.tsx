@@ -3,6 +3,8 @@
 // data: the live property list, own property photos, real blog posts, real
 // offers and the existing lead flows (callback form -> Leads + WhatsApp).
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CONCIERGE_TEL } from "@/lib/concierge";
+import { DirectConciergeCall } from "@/components/plix/direct-concierge-call";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -267,6 +269,7 @@ function PillNav({ onCheck, ready }: { onCheck: () => void; ready: boolean }) {
       animate={ready || reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
       transition={{ duration: 0.45, ease: OUT }}
     >
+      <DirectConciergeCall variant="ribbon-dark" className="mx-auto mb-2 w-fit max-w-full rounded-full border border-white/10 bg-[#141712]/55 backdrop-blur-xl" />
       <nav className="mx-auto flex max-w-7xl items-center justify-between rounded-full border border-white/15 bg-[#141712]/70 px-5 py-2.5 backdrop-blur-xl">
         <Link to="/" className="-my-1 flex items-center" aria-label="The Plix Goa home">
           {/* The colour logo's dark palm and script vanish on the charcoal
@@ -1358,7 +1361,7 @@ function HomeFooter({ properties, onCheck, onInquire }: { properties: Property[]
             <p className="text-[11px] uppercase tracking-[0.24em] text-white/55">Reservations</p>
             <ObfuscatedEmail className="mt-3 block font-[family-name:var(--saffron-serif)] text-2xl hover:underline" />
             <a
-              href={`tel:${SITE_PHONE_1}`}
+              href={CONCIERGE_TEL}
               onClick={() => {
                 trackFunnelEvent("click_call", { location: "home_footer" });
                 trackLeadClick({ channel: "call", intent: "guest_booking", ctaLocation: "home_footer" });

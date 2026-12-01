@@ -1,4 +1,5 @@
 import { MessageCircle, Phone } from "lucide-react";
+import { CONCIERGE_TEL } from "@/lib/concierge";
 import { SITE_PHONE_1, whatsappLink } from "@/lib/seo";
 import { trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
@@ -20,7 +21,7 @@ export function PropertyConnectHostCard({
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <a
-          href={`tel:${SITE_PHONE_1}`}
+          href={CONCIERGE_TEL}
           onClick={() => {
             trackFunnelEvent("click_call", {
               property_slug: propertySlug,

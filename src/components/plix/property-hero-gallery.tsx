@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CONCIERGE_TEL } from "@/lib/concierge";
 import { ArrowLeft, Camera, Heart, Images, Phone, Share2, Video } from "lucide-react";
 import { toast } from "sonner";
 import { SmartImage } from "@/components/plix/smart-image";
@@ -162,7 +163,7 @@ export function PropertyHeroGallery({ images, imageKeys, videos = [], propertyNa
               <Share2 className="size-4" aria-hidden />
             </button>
             <a
-              href={`tel:${SITE_PHONE_1}`}
+              href={CONCIERGE_TEL}
               onClick={(e) => {
                 e.stopPropagation();
                 trackFunnelEvent("click_call", {

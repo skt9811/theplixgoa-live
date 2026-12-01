@@ -10,6 +10,8 @@
 // the "Didn't connect?" callback sheet listens for.
 
 export const CALL_TAP_EVENT = "plix:call-tap";
+/** Fired the moment a Call button is tapped (before the dialer check settles). */
+export const CALL_TAP_START_EVENT = "plix:call-tap-start";
 export type CallTapOutcome = "dialer_opened" | "dialer_not_opened";
 export type CallTapDetail = { outcome: CallTapOutcome; ctaLocation: string; propertySlug: string | null };
 
@@ -29,6 +31,7 @@ export function startCallTap(opts: { ctaLocation: string; propertySlug?: string 
   if (typeof window === "undefined" || active) return;
   active = true;
   const propertySlug = opts.propertySlug || null;
+  window.dispatchEvent(new CustomEvent<{ ctaLocation: string; propertySlug: string | null }>(CALL_TAP_START_EVENT, { detail: { ctaLocation: opts.ctaLocation, propertySlug } }));
   let settled = false;
   let blurred = false;
   const timers: number[] = [];

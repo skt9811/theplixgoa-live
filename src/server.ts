@@ -11,6 +11,7 @@ import { handleCallbackRequest } from "./lib/callback-request.server";
 import { handleWhatsAppRoute } from "./lib/whatsapp/routes.server";
 import { handleTrackLeadRequest } from "./lib/track-lead.server";
 import { handleAccountPhone, handleCallTap, handleInstantCallback } from "./lib/guest-leads.server";
+import { handleCallEventsWebhook } from "./lib/call-events.server";
 import { createHash } from "node:crypto";
 import { handleSitemapRequest } from "./lib/sitemap.server";
 import { handleBlogCoverRequest } from "./lib/blog-cover.server";
@@ -307,6 +308,14 @@ const app = {
         return await handleWhatsAppRoute(request, url.pathname);
       } catch (error) {
         console.error("[whatsapp] route error:", error);
+        return new Response(JSON.stringify({ error: "Internal error" }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
+    if (url.pathname === "/api/webhooks/call-events") {
+      try {
+        return await handleCallEventsWebhook(request);
+      } catch (error) {
+        console.error("[call-events-webhook] unhandled error:", error);
         return new Response(JSON.stringify({ error: "Internal error" }), { status: 500, headers: { "Content-Type": "application/json" } });
       }
     }

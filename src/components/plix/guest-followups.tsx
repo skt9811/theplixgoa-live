@@ -1,14 +1,15 @@
 // Two small guest follow-ups mounted once on public pages (__root.tsx):
 //  • GuestPhonePrompt — a signed-in guest with no mobile on their account
 //    (e.g. signed up with Google) is asked for it once per browser session.
-//  • CallbackSheet — after a Call tap, "Didn't connect? Tap for an instant
-//    callback": straight away if the dialer never opened, or when the guest
-//    comes back to the page after the call.
+//  • CallbackSheet — opens the moment a Call button is tapped ("Connecting to
+//    our Goa Concierge… Didn't go through? Request a 2-minute callback"),
+//    and stays there for when the guest comes back from the dialer.
 import { useEffect, useState } from "react";
 import { PhoneCall, Smartphone, X } from "lucide-react";
 import { toast } from "sonner";
 import { PhoneField } from "@/components/plix/phone-field";
-import { CALL_TAP_EVENT, type CallTapDetail } from "@/lib/call-tap";
+import { CALL_TAP_EVENT, CALL_TAP_START_EVENT, type CallTapDetail, type CallTapOutcome } from "@/lib/call-tap";
+import { CONCIERGE_PHONE } from "@/lib/concierge";
 import { getGuestUser, onGuestAuthChange } from "@/lib/guest-auth";
 import { formatGuestPhone, validateGuestPhone } from "@/lib/guest-phone";
 import { trackEvent } from "@/lib/gtag";
@@ -114,7 +115,8 @@ export function GuestPhonePrompt() {
 }
 
 export function CallbackSheet() {
-  const [tap, setTap] = useState<CallTapDetail | null>(null);
+  type Tap = { outcome: CallTapOutcome | null; ctaLocation: string; propertySlug: string | null };
+  const [tap, setTap] = useState<Tap | null>(null);
   const [account, setAccount] = useState<{ signedIn: boolean; phone: string | null }>({ signedIn: false, phone: null });
   const [cc, setCc] = useState("91");
   const [number, setNumber] = useState("");
@@ -122,32 +124,23 @@ export function CallbackSheet() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let returnListener: (() => void) | null = null;
-    const show = (detail: CallTapDetail) => {
-      setTap(detail);
+    const onStart = (e: Event) => {
+      const d = (e as CustomEvent<{ ctaLocation: string; propertySlug: string | null }>).detail;
+      setTap({ outcome: null, ctaLocation: d.ctaLocation, propertySlug: d.propertySlug });
       setState("idle");
       setError("");
       if (getGuestUser()) void fetchAccountPhone().then(setAccount);
       else setAccount({ signedIn: false, phone: null });
     };
-    const onTap = (e: Event) => {
-      const detail = (e as CustomEvent<CallTapDetail>).detail;
-      if (returnListener) document.removeEventListener("visibilitychange", returnListener);
-      returnListener = null;
-      if (detail.outcome === "dialer_not_opened") return show(detail);
-      // Dialer opened: offer the callback once they're back on the page.
-      returnListener = () => {
-        if (document.visibilityState !== "visible") return;
-        document.removeEventListener("visibilitychange", returnListener!);
-        returnListener = null;
-        show(detail);
-      };
-      document.addEventListener("visibilitychange", returnListener);
+    const onResult = (e: Event) => {
+      const d = (e as CustomEvent<CallTapDetail>).detail;
+      setTap((t) => (t ? { ...t, outcome: d.outcome } : t));
     };
-    window.addEventListener(CALL_TAP_EVENT, onTap);
+    window.addEventListener(CALL_TAP_START_EVENT, onStart);
+    window.addEventListener(CALL_TAP_EVENT, onResult);
     return () => {
-      window.removeEventListener(CALL_TAP_EVENT, onTap);
-      if (returnListener) document.removeEventListener("visibilitychange", returnListener);
+      window.removeEventListener(CALL_TAP_START_EVENT, onStart);
+      window.removeEventListener(CALL_TAP_EVENT, onResult);
     };
   }, []);
 
@@ -167,7 +160,7 @@ export function CallbackSheet() {
       const res = await fetch("/api/leads/callback-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, page: window.location.pathname, outcome: tap.outcome, cta_location: tap.ctaLocation, property_slug: tap.propertySlug }),
+        body: JSON.stringify({ phone, page: window.location.pathname, outcome: tap.outcome ?? "pending", cta_location: tap.ctaLocation, property_slug: tap.propertySlug }),
       });
       const data = (await res.json()) as { success?: boolean; reason?: string };
       if (!data.success) throw new Error(data.reason ?? "Could not send your request.");
@@ -195,12 +188,22 @@ export function CallbackSheet() {
             {state === "done" ? (
               <>
                 <p className="font-semibold text-navy">Callback requested</p>
-                <p className="mt-0.5 text-sm text-muted-foreground">Our team will call you back shortly.</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">Our Goa concierge will call you back in about 2 minutes.</p>
               </>
             ) : (
               <>
-                <p className="font-semibold text-navy">Didn&apos;t connect?</p>
-                <p className="mt-0.5 text-sm text-muted-foreground">Tap for an instant callback from our team.</p>
+                <p className="font-semibold text-navy">
+                  {tap.outcome === "dialer_not_opened" ? (
+                    "Didn’t go through?"
+                  ) : (
+                    <>
+                      Connecting to our Goa Concierge <span className="whitespace-nowrap">({CONCIERGE_PHONE})…</span>
+                    </>
+                  )}
+                </p>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {tap.outcome === "dialer_not_opened" ? "Request a 2-minute callback from our Goa concierge." : "Didn’t go through? Request a 2-minute callback."}
+                </p>
               </>
             )}
           </div>

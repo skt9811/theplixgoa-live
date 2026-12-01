@@ -1,4 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { CONCIERGE_TEL } from "@/lib/concierge";
+import { DirectConciergeCall } from "@/components/plix/direct-concierge-call";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   FileText,
@@ -719,7 +721,7 @@ function PropertyDetail() {
               {property.location}, {property.region}
               {LOCATION_POSTAL_CODES[property.location] && ` ${LOCATION_POSTAL_CODES[property.location]}`} · Reservations:{" "}
               <a
-                href={`tel:${SITE_PHONE_1}`}
+                href={CONCIERGE_TEL}
                 onClick={() => {
                   trackFunnelEvent("click_call", { property_slug: property.slug, location: "concierge_line" });
                   trackLeadClick({ channel: "call", intent: "guest_booking", propertySlug: property.slug, ctaLocation: "property_hero" });
@@ -1057,6 +1059,7 @@ function PropertyDetail() {
             >
               {!datesChosen || nights === 0 ? "Select Dates" : datesBlocked ? "Dates unavailable" : "Book Direct Now"}
             </button>
+            <DirectConciergeCall variant="sidebar" propertySlug={property.slug} propertyName={property.name} />
             <PropertyRatingBadge propertySlug={property.slug} />
             <PropertyTrustStrip propertyName={property.name} />
             <PropertyAlsoListed propertySlug={property.slug} />
@@ -1079,7 +1082,7 @@ function PropertyDetail() {
           this a guest has to scroll all the way back up to book. Mirrors
           the desktop CTA's own logic: no dates picked yet scrolls to the
           booking form instead of opening checkout with nothing selected. */}
-      <div className="fixed inset-x-0 bottom-0 z-[60] flex items-center justify-between gap-3 border-t border-border bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lift lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-[60] flex items-center justify-between gap-2 border-t border-border bg-card px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lift min-[400px]:gap-3 min-[400px]:px-4 lg:hidden">
         {datesChosen && nights > 0 ? (
           <div>
             <div className="flex items-baseline gap-1">
@@ -1106,18 +1109,9 @@ function PropertyDetail() {
         )}
         {/* One-tap call / WhatsApp for mobile guests (most traffic is mobile;
             many prefer to ask before booking). WhatsApp names the property. */}
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <a
-            href={`tel:${SITE_PHONE_1}`}
-            onClick={() => {
-              trackFunnelEvent("click_call", { property_slug: property.slug, location: "mobile_sticky_bar" });
-              trackLeadClick({ channel: "call", intent: "guest_booking", propertySlug: property.slug, ctaLocation: "sticky_bar" });
-            }}
-            aria-label={`Call The Plix about ${property.name}`}
-            className="flex size-11 items-center justify-center rounded-full border border-border text-navy transition-transform active:scale-95"
-          >
-            <Phone className="size-5" aria-hidden />
-          </a>
+        {/* WhatsApp only where the bar has room for it beside the split CTA;
+            "Connect with Host" on the page covers narrower phones. */}
+        <div className="ml-auto hidden shrink-0 items-center gap-2 min-[430px]:flex">
           <a
             href={whatsappLink(SITE_PHONE_1, `Hi, I'd like to book ${property.name}. Are my dates available?`)}
             target="_blank"
@@ -1132,6 +1126,9 @@ function PropertyDetail() {
             <MessageCircle className="size-5" aria-hidden />
           </a>
         </div>
+        {/* Split CTA: call the concierge | reserve. */}
+        <div className="ml-auto flex shrink-0 items-stretch min-[430px]:ml-0">
+        <DirectConciergeCall variant="sticky" propertySlug={property.slug} propertyName={property.name} />
         <button
           type="button"
           onClick={() => {
@@ -1143,10 +1140,11 @@ function PropertyDetail() {
               setCheckoutOpen(true);
             }
           }}
-          className="rounded-full bg-navy px-6 py-3 text-sm font-semibold text-navy-foreground shadow-soft transition-transform active:scale-95"
+          className="whitespace-nowrap rounded-r-full bg-navy px-3.5 py-2 text-sm font-semibold text-navy-foreground shadow-soft transition-transform active:scale-95"
         >
           {!datesChosen || nights === 0 ? "Select Dates" : "Book Now"}
         </button>
+        </div>
       </div>
 
       <PropertyConciergeWidget propertyName={property.name} propertySlug={property.slug} />

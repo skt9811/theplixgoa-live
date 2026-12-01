@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CONCIERGE_TEL } from "@/lib/concierge";
 import { Car, CircleCheck, Mail, MapPin, Phone, Plane } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -136,7 +137,7 @@ function Contact() {
 
           <div className="mt-6 grid gap-3 text-sm">
             <a
-              href={`tel:${SITE_PHONE_1}`}
+              href={CONCIERGE_TEL}
               onClick={() => {
                 trackFunnelEvent("click_call", { location: "contact_page_reservations" });
                 trackLeadClick({ channel: "call", intent: "guest_booking", ctaLocation: "contact_page_reservations" });

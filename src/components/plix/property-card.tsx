@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { DirectConciergeCall } from "@/components/plix/direct-concierge-call";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Heart, MapPin, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { formatINR, resolveImageEntries, resolveImages, type Property } from "@/lib/plix";
@@ -178,6 +179,7 @@ export function PropertyCard({ property, titleOverride, searchRate, search, clas
           </span>
         </div>
       </div>
+      <DirectConciergeCall variant={dark ? "card-dark" : "card"} propertySlug={property.slug} propertyName={property.name} />
     </article>
   );
 }

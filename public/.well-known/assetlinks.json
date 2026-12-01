@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "com.plix.pms",
       "sha256_cert_fingerprints": [
-        "E1:09:1B:B1:37:72:48:D8:FE:07:9F:06:47:EF:F2:8F:D9:A1:2C:FE:40:4C:A3:75:21:C9:4A:B2:97:F9:43:6D"
+        "E1:09:1B:B1:37:72:48:D8:FE:07:9F:06:47:EF:F2:8F:D9:A1:2C:FE:40:4C:A3:75:21:C9:4A:B2:97:F9:43:6D",
+        "0B:F2:88:96:AA:DB:2F:44:02:CD:2B:D5:AD:DE:5E:59:FE:88:22:CD:8C:B3:0E:F2:00:0D:14:EA:22:79:07:4B"
       ]
     }
   }

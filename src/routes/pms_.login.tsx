@@ -15,7 +15,7 @@ export const Route = createFileRoute("/pms_/login")({
   component: PmsLogin,
 });
 
-const APP_VERSION = "1.0.4";
+const APP_VERSION = "1.0.7";
 
 // A simple low-rise hotel silhouette — inline SVG so the splash stage needs
 // no image asset or extra network round trip.

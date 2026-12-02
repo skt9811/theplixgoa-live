@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, Lock, RotateCw, TriangleAlert, X } from "lucide-react";
 import type { PortalBooking } from "@/lib/portal-bookings-client";
+import type { OccupancyByDate } from "@/lib/portal-occupancy";
 import { portalFetch } from "@/lib/portal-native-session";
 import { withTimeout } from "@/lib/capacitor-utils";
 import { useOnlineStatusToast } from "@/lib/use-online-status";
@@ -101,6 +102,9 @@ function PortalDashboardPage() {
   const [loaded, setLoaded] = useState(false);
   const [authed, setAuthed] = useState(true);
   const [bookings, setBookings] = useState<PortalBooking[]>([]);
+  // Rooms booked per night, for the Inventory calendar (not cached: the live
+  // load right after a cold start fills it in).
+  const [roomOccupancy, setRoomOccupancy] = useState<{ totalRooms: number; byDate: OccupancyByDate }>({ totalRooms: 1, byDate: {} });
   const [propertySlug, setPropertySlug] = useState<string | null>(null);
   const [propertyName, setPropertyName] = useState<string>("Your Property");
   const [role, setRole] = useState<"owner" | "admin" | "caretaker" | null>(null);
@@ -186,8 +190,11 @@ function PortalDashboardPage() {
           bookings?: PortalBooking[];
           propertySlug?: string;
           role?: "owner" | "admin" | "caretaker";
+          total_rooms?: number;
+          occupancy?: OccupancyByDate;
         };
         setBookings(data.bookings ?? []);
+        setRoomOccupancy({ totalRooms: data.total_rooms ?? 1, byDate: data.occupancy ?? {} });
         if (data.propertySlug) setPropertySlug(data.propertySlug);
         if (data.role) setRole(data.role);
       } catch {
@@ -250,7 +257,7 @@ function PortalDashboardPage() {
       const query = role === "admin" ? `?property=${encodeURIComponent(propertySlug)}` : "";
       portalFetch(`/api/portal/bookings${query}`)
         .then((res) => (res.ok ? res.json() : null))
-        .then((data: { bookings?: PortalBooking[] } | null) => {
+        .then((data: { bookings?: PortalBooking[]; total_rooms?: number; occupancy?: OccupancyByDate } | null) => {
           if (!data?.bookings) return;
           const currentIds = new Set(data.bookings.map((b) => b.id));
           if (seenBookingIds.current) {
@@ -265,6 +272,7 @@ function PortalDashboardPage() {
           }
           seenBookingIds.current = currentIds;
           setBookings(data.bookings);
+          setRoomOccupancy({ totalRooms: data.total_rooms ?? 1, byDate: data.occupancy ?? {} });
         })
         .catch(() => {});
     }, NEW_BOOKING_POLL_MS);
@@ -402,7 +410,7 @@ function PortalDashboardPage() {
             </PortalPullToRefresh>
           )}
           {tab === "inventory" && (
-            <PortalInventoryTab propertySlug={propertySlug} bookings={bookings} role={role === "admin" ? "admin" : "owner"} caretaker={role === "caretaker"} />
+            <PortalInventoryTab propertySlug={propertySlug} bookings={bookings} totalRooms={roomOccupancy.totalRooms} occupancy={roomOccupancy.byDate} role={role === "admin" ? "admin" : "owner"} caretaker={role === "caretaker"} />
           )}
           {tab === "booking" && (
             <PortalPullToRefresh onRefresh={() => load(role === "admin" ? propertySlug : undefined)}>

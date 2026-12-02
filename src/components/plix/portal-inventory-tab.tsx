@@ -5,11 +5,14 @@ import { ChevronLeft, ChevronRight, Loader as Loader2, X } from "lucide-react";
 import { formatINR, PROPERTIES, todayISO } from "@/lib/plix";
 import { fetchBlockedDatesWithReason, fetchRateOverrides, saveRateOverrides, toggleBlockedDate } from "@/lib/rates";
 import type { PortalBooking } from "@/lib/portal-bookings-client";
+import type { OccupancyByDate } from "@/lib/portal-occupancy";
 import { usePortalBackButton } from "@/lib/use-portal-back-button";
 
 const STATUS_CHIPS = [
   { label: "Tentative", bg: "#e0f2fe", text: "#0369a1" },
   { label: "Booked", bg: "#fee2e2", text: "#b91c1c" },
+  // Solid amber: a pale one is indistinguishable from Backup Hold's yellow.
+  { label: "Partial", bg: "#f59e0b", text: "#451a03" },
   { label: "Backup Hold", bg: "#fef9c3", text: "#854d0e" },
   { label: "Owner", bg: "#ffedd5", text: "#c2410c" },
   { label: "Maintenance", bg: "#f3e8ff", text: "#7e22ce" },
@@ -23,7 +26,7 @@ function isoDate(year: number, month: number, day: number): string {
   return `${year}-${pad(month + 1)}-${pad(day)}`;
 }
 
-type CellStatus = "empty" | "tentative" | "booked" | "backup" | "owner" | "maintenance";
+type CellStatus = "empty" | "tentative" | "booked" | "partial" | "backup" | "owner" | "maintenance";
 
 function statusStyle(status: CellStatus): string {
   switch (status) {
@@ -31,6 +34,8 @@ function statusStyle(status: CellStatus): string {
       return "bg-[#e0f2fe] text-[#0369a1]";
     case "booked":
       return "bg-[#fee2e2] text-[#b91c1c]";
+    case "partial":
+      return "bg-[#f59e0b] text-[#451a03]";
     case "backup":
       return "bg-[#fef9c3] text-[#854d0e]";
     case "owner":
@@ -45,11 +50,17 @@ function statusStyle(status: CellStatus): string {
 export function PortalInventoryTab({
   propertySlug,
   bookings,
+  totalRooms = 1,
+  occupancy = {},
   role,
   caretaker = false,
 }: {
   propertySlug: string;
   bookings: PortalBooking[];
+  /** Rooms the property sells per night (1 = whole villa). */
+  totalRooms?: number;
+  /** Rooms booked per night, from /api/portal/bookings. */
+  occupancy?: OccupancyByDate;
   role: "owner" | "admin";
   /** Caretakers see the calendar only: no pricing view and no booking totals. */
   caretaker?: boolean;
@@ -111,6 +122,9 @@ export function PortalInventoryTab({
   function statusForDate(date: string): CellStatus {
     const booking = bookingForDate(date);
     if (booking) {
+      // Multi-room: color by how many rooms are taken, not by one booking.
+      const night = totalRooms > 1 ? occupancy[date] : undefined;
+      if (night) return night.status;
       if (booking.is_backup_booking) return "backup";
       return booking.payment_status === "pending" ? "tentative" : "booked";
     }
@@ -221,6 +235,11 @@ export function PortalInventoryTab({
                   className={`flex aspect-square flex-col items-center justify-center rounded-lg text-[11px] transition-colors ${statusStyle(status)}`}
                 >
                   <span className="font-semibold">{cell.day}</span>
+                  {status === "partial" && (
+                    <span className="text-[9px] font-semibold leading-tight" aria-label={`${occupancy[cell.date]?.booked_rooms} of ${totalRooms} rooms booked`}>
+                      {occupancy[cell.date]?.booked_rooms}/{totalRooms}
+                    </span>
+                  )}
                   {viewMode === "pricing" && status === "empty" && (
                     <span className="text-[9px] text-slate-500">₹{(rate / 1000).toFixed(1)}k</span>
                   )}

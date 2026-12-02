@@ -12,7 +12,9 @@
 // rates.ts) — the same mechanism /admin's rate calendar uses — called
 // directly from the portal's Dashboard and Rates & Inventory tabs.
 import postgres from "postgres";
+import { occupancyByDate } from "@/lib/portal-occupancy";
 import { getPortalSessionFromRequest, resolveEffectivePropertySlug } from "@/lib/portal-session.server";
+import { isMultiRoomProperty, maxRoomsForProperty } from "@/lib/rates";
 
 let sqlClient: ReturnType<typeof postgres> | null = null;
 
@@ -359,7 +361,12 @@ export async function handleGetPortalBookings(request: Request): Promise<Respons
     });
 
     const bookings = [...online, ...manual].sort((a, b) => a.check_in.localeCompare(b.check_in));
-    return jsonResponse({ bookings, propertySlug, role: session.role }, 200);
+    // Per-night room counts for the Inventory calendar's Partial / Booked
+    // colors. Same bookings as the list above, so a booking hidden from the
+    // partner app stays hidden here too.
+    const total_rooms = isMultiRoomProperty(propertySlug) ? maxRoomsForProperty(propertySlug) : 1;
+    const occupancy = occupancyByDate(bookings, total_rooms);
+    return jsonResponse({ bookings, propertySlug, role: session.role, total_rooms, occupancy }, 200);
   } catch (err) {
     console.error("[handleGetPortalBookings]:", err instanceof Error ? err.message : err);
     return jsonResponse({ error: "Internal error" }, 500);

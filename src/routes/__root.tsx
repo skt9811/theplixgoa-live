@@ -36,6 +36,7 @@ import {
   isPortalSplashReady,
   subscribePortalSplashReady,
 } from "@/lib/portal-splash";
+import { listenForAppGoogleReturn } from "@/lib/guest-app-google";
 import { hidePmsSplash, isPmsSplashReady, subscribePmsSplashReady } from "@/lib/pms-splash";
 
 // Runs synchronously while the raw HTML is still parsing, before React ever
@@ -483,6 +484,9 @@ function RootComponent() {
       handle?.remove();
     };
   }, []);
+
+  // Guest Android app: finish a Google sign-in returning from its Custom Tab.
+  useEffect(() => (isPortalRoute ? undefined : listenForAppGoogleReturn()), [isPortalRoute]);
 
   if (isPortalRoute) {
     return (

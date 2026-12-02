@@ -46,7 +46,7 @@ export const GA4_MEASUREMENT_ID: string =
  * Vercel Analytics may track these — see RootShell in __root.tsx. Checked
  * by pathname, not auth, since this content only ever lives under these
  * prefixes. */
-const UNTRACKED_PATH_PREFIXES = ["/pms", "/portal", "/admin", "/account"] as const;
+const UNTRACKED_PATH_PREFIXES = ["/pms", "/portal", "/admin", "/account", "/app-signin"] as const;
 
 export function isUntrackedPath(pathname: string): boolean {
   return UNTRACKED_PATH_PREFIXES.some((p) => pathname.startsWith(p));

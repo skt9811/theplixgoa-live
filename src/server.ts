@@ -7,6 +7,7 @@ import { handleInquiryWebhook } from "./lib/pms-inquiries.server";
 import { handleSubscribeRequest } from "./lib/subscribe-newsletter.server";
 import { handleContactEnquiryRequest } from "./lib/contact-enquiry.server";
 import { handlePartnerInquiryRequest } from "./lib/partner-inquiry.server";
+import { handleGuestAppHandoff } from "./lib/guest-app-auth.server";
 import { handleCallbackRequest } from "./lib/callback-request.server";
 import { handleWhatsAppRoute } from "./lib/whatsapp/routes.server";
 import { handleTrackLeadRequest } from "./lib/track-lead.server";
@@ -403,6 +404,14 @@ const app = {
     // Custom email+password routes — checked before the /api/auth/* catch-all
     // below, which only handles Auth.js's own protocol (Google OAuth,
     // session, csrf, signout).
+    if (url.pathname.startsWith("/api/auth/app-handoff/")) {
+      try {
+        return await handleGuestAppHandoff(request, url.pathname.slice("/api/auth/app-handoff/".length));
+      } catch (error) {
+        console.error("[app-handoff] unhandled error:", error);
+        return new Response(JSON.stringify({ error: "Internal error" }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
     if (url.pathname === "/api/auth/password-signin") {
       try {
         return await handlePasswordSignIn(request);

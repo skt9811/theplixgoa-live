@@ -13,10 +13,10 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // Play Store listing from both.
 const config: CapacitorConfig = {
   appId: "com.theplix.app",
-  appName: "The Plix - Villas & Stays",
+  appName: "The Plix",
   webDir: "www",
   server: {
-    url: "https://theplixgoa.com",
+    url: "https://theplixgoa.com/",
     cleartext: false,
   },
   android: {

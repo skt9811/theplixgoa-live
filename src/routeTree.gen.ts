@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AppSigninRouteImport } from './routes/app-signin'
 import { Route as BookingSuccessRouteImport } from './routes/booking-success'
 import { Route as CancellationRouteImport } from './routes/cancellation'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -102,6 +103,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppSigninRoute = AppSigninRouteImport.update({
+  id: '/app-signin',
+  path: '/app-signin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookingSuccessRoute = BookingSuccessRouteImport.update({
@@ -464,6 +470,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/app-signin': typeof AppSigninRoute
   '/booking-success': typeof BookingSuccessRoute
   '/cancellation': typeof CancellationRoute
   '/contact': typeof ContactRoute
@@ -540,6 +547,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/app-signin': typeof AppSigninRoute
   '/booking-success': typeof BookingSuccessRoute
   '/cancellation': typeof CancellationRoute
   '/contact': typeof ContactRoute
@@ -612,6 +620,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRoute
+  '/app-signin': typeof AppSigninRoute
   '/booking-success': typeof BookingSuccessRoute
   '/cancellation': typeof CancellationRoute
   '/contact': typeof ContactRoute
@@ -690,6 +699,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/admin'
+    | '/app-signin'
     | '/booking-success'
     | '/cancellation'
     | '/contact'
@@ -766,6 +776,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/admin'
+    | '/app-signin'
     | '/booking-success'
     | '/cancellation'
     | '/contact'
@@ -837,6 +848,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/admin'
+    | '/app-signin'
     | '/booking-success'
     | '/cancellation'
     | '/contact'
@@ -914,6 +926,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRoute
+  AppSigninRoute: typeof AppSigninRoute
   BookingSuccessRoute: typeof BookingSuccessRoute
   CancellationRoute: typeof CancellationRoute
   ContactRoute: typeof ContactRoute
@@ -969,6 +982,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app-signin': {
+      id: '/app-signin'
+      path: '/app-signin'
+      fullPath: '/app-signin'
+      preLoaderRoute: typeof AppSigninRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/booking-success': {
@@ -1605,6 +1625,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRoute,
+  AppSigninRoute: AppSigninRoute,
   BookingSuccessRoute: BookingSuccessRoute,
   CancellationRoute: CancellationRoute,
   ContactRoute: ContactRoute,

@@ -8,11 +8,13 @@
     "open": "cap open android",
     "build:aab": "cap sync android && cd android && ./gradlew bundleRelease",
     "build:apk": "cap sync android && cd android && ./gradlew assembleRelease",
-    "icons": "node scripts/generate-android-assets.mjs"
+    "icons:launcher": "node scripts/generate-launcher-icons.mjs",
+    "splash": "node scripts/generate-android-assets.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
     "@capacitor/app": "^8.1.1",
+    "@capacitor/browser": "^8.0.5",
     "@capacitor/cli": "^8.5.2",
     "@capacitor/core": "^8.5.2",
     "@capacitor/splash-screen": "^8.0.2",

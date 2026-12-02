@@ -1,3 +1,5 @@
+import { canUseAppGoogleSignIn, openAppGoogleSignIn } from "@/lib/guest-app-google";
+
 const LS_KEY = "plix_guest_user";
 const AUTH_EVENT = "plix-guest-auth-change";
 
@@ -144,6 +146,20 @@ export async function signInWithGoogle(): Promise<AuthResult> {
   if (typeof window === "undefined") {
     return { success: false, error: "Sign-in isn't available right now. Please try again later." };
   }
+  // Guest Android app: Google blocks its WebView, so use a Chrome Custom Tab.
+  if (await canUseAppGoogleSignIn()) {
+    try {
+      await openAppGoogleSignIn();
+      return { success: false, error: "Google sign-in wasn't completed. Please try again." };
+    } catch {
+      return { success: false, error: "Google sign-in isn't available right now. Please try again." };
+    }
+  }
+  return startGoogleRedirect(window.location.href);
+}
+
+/** Sends this browser to Google; Auth.js returns it to `callbackUrl` signed in. */
+export async function startGoogleRedirect(callbackUrl: string): Promise<AuthResult> {
   // Auth.js v5 rejects a plain GET to /signin/:provider outright —
   // pages/index.js's signin() throws UnknownAction the moment a providerId
   // is present, precisely to stop a bare <a href> or top-level navigation
@@ -176,7 +192,7 @@ export async function signInWithGoogle(): Promise<AuthResult> {
   const callbackInput = document.createElement("input");
   callbackInput.type = "hidden";
   callbackInput.name = "callbackUrl";
-  callbackInput.value = window.location.href;
+  callbackInput.value = callbackUrl;
   form.appendChild(callbackInput);
 
   document.body.appendChild(form);

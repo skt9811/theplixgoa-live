@@ -464,6 +464,9 @@ function RootComponent() {
           return;
         }
         if (url.protocol !== "com.plix.pms:" || url.hostname !== "oauth-callback") return;
+        // iOS opens Google sign-in in an in-app Safari sheet that stays on
+        // top after handing back; close it (Android's Custom Tab goes away on its own).
+        if (Capacitor.getPlatform() === "ios") void import("@capacitor/browser").then(({ Browser }) => Browser.close()).catch(() => undefined);
         const token = url.searchParams.get("token");
         if (!token) return;
         void pms<{ success: true; redirect: string }>("auth/handoff/complete", {

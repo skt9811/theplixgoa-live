@@ -19,6 +19,16 @@ const config: CapacitorConfig = {
   android: {
     backgroundColor: "#0E231D",
   },
+  // iOS only (ios/, see README). "automatic" keeps the PMS header and bottom
+  // tabs clear of the notch / Dynamic Island and the home indicator, because
+  // the PMS pages don't opt into viewport-fit=cover. The background matches
+  // the launch screen so there is no white frame before the page paints.
+  ios: {
+    contentInset: "automatic",
+    backgroundColor: "#0E231D",
+    // No Safari link-preview popups when a staff member long-presses a row.
+    allowsLinkPreview: false,
+  },
   plugins: {
     SplashScreen: {
       // Manual hide (src/lib/pms-splash.ts) instead of a fixed timer — a

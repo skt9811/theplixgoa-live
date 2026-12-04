@@ -194,6 +194,9 @@ async function dispatch(
     notification: { title, body },
     data: { channelId, ...data },
     android: { notification: { channelId, sound: "default" }, priority: "high" },
+    // Only applies to iOS devices (FCM hands it to APNs): without a sound an
+    // iOS push arrives silently. Android delivery is unaffected.
+    apns: { payload: { aps: { sound: "default" } } },
   });
   console.log("[pms-notifications] FCM dispatch result:", {
     successCount: response.successCount,

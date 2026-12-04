@@ -56,3 +56,33 @@ Raise `versionCode` (must increase every upload) and `versionName` in `android/a
 Android's WebView does not implement `window.print()`, so "Print / Save PDF" on Stay Vouchers and Tax
 Invoices does nothing inside the app (it works in a normal browser). Share to WhatsApp, Call and
 Maps links work. Printing needs a native print bridge if you want it in-app.
+
+# Plix PMS: iOS
+
+`ios/` is the same thin wrapper for iPhone (bundle ID `com.plix.pms`, display name "Plix PMS").
+It uses Swift Package Manager, so there is no CocoaPods and no `.xcworkspace`: open
+`ios/App/App.xcodeproj`. Needs a Mac with full Xcode 16.2+ (not just Command Line Tools).
+
+```bash
+cd packages/pms-mobile
+npm run icons:ios   # only after changing public/pms-icon.svg
+npx cap sync ios    # copies capacitor.config.ts and plugins into ios/ only
+npx cap open ios    # opens App.xcodeproj in Xcode
+```
+
+## Push notifications (needs the paid Apple Developer Program)
+
+Staff pushes go through Firebase project `plixpms`, the same as Android. The app registers an
+FCM token (AppDelegate.swift hands the APNs token to Firebase) with `platform: "ios"`.
+
+1. developer.apple.com → Keys → create a key with **Apple Push Notifications service (APNs)**,
+   download the `.p8` (once only) and note its Key ID and your Team ID.
+2. Firebase console → project `plixpms` → Project settings → Cloud Messaging → Apple app
+   configuration → upload the `.p8` with the Key ID and Team ID.
+3. Firebase console → Add app → iOS, bundle ID `com.plix.pms` → download
+   `GoogleService-Info.plist` → drag it into Xcode's `App/App` group, tick "Copy items if
+   needed" and the **App** target.
+
+Without `GoogleService-Info.plist` the app still runs; it just doesn't register for pushes.
+A free Apple ID ("Personal Team") cannot sign the Push Notifications capability: remove it
+in Signing & Capabilities for a free-team install, and add it back for a paid team.

@@ -116,7 +116,9 @@ export async function setupPmsPushNotifications(
     const perm = await PushNotifications.requestPermissions();
     if (perm.receive !== "granted") return;
 
-    await Promise.all([
+    // Notification channels are Android-only (the iOS plugin rejects the call).
+    const isAndroid = Capacitor.getPlatform() === "android";
+    if (isAndroid) await Promise.all([
       PushNotifications.createChannel({
         id: "inquiries_channel",
         name: "Airbnb Inquiries",
@@ -146,7 +148,7 @@ export async function setupPmsPushNotifications(
     await PushNotifications.addListener("registration", (token) => {
       void pms("notifications/register-device", {
         method: "POST",
-        body: JSON.stringify({ fcmToken: token.value, platform: "android" }),
+        body: JSON.stringify({ fcmToken: token.value, platform: isAndroid ? "android" : Capacitor.getPlatform() }),
       }).catch((err) =>
         console.error(
           "[pms-push] register-device failed:",
@@ -171,7 +173,10 @@ export async function setupPmsPushNotifications(
         duration: 8000,
         ...(nav ? { action: { label: "View", onClick: () => onNavigate(nav) } } : {}),
       });
-      void showForegroundBanner(title, body, data);
+      // iOS already shows the system banner and plays the sound for a
+      // foreground push (presentationOptions in capacitor.config.ts), so a
+      // local notification there would be a second copy.
+      if (isAndroid) void showForegroundBanner(title, body, data);
     });
 
     await PushNotifications.addListener("pushNotificationActionPerformed", (action) => {

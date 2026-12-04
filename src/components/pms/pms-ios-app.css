@@ -1,0 +1,40 @@
+/* ---- iOS app (packages/pms-mobile/ios) only ----
+   Loaded by every /pms route via pms-head.ts. __root.tsx sets data-pms-ios-app on <html> while a /pms page runs inside
+   the native iOS app, where the WebView is edge-to-edge (ios.contentInset
+   "never" + viewport-fit=cover). Android, the browser and the public site
+   never get the attribute. */
+@media screen {
+  html[data-pms-ios-app] {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    --pms-status-bar: #0f172a; /* the header's bg-slate-900 */
+  }
+  html[data-pms-ios-app][data-pms-theme="dark"] {
+    --pms-status-bar: #2a3240; /* the header's dark-theme override in pms-theme.css */
+  }
+  /* The page itself never scrolls sideways; wide grids keep their own scrollers. */
+  html[data-pms-ios-app],
+  html[data-pms-ios-app] body,
+  html[data-pms-ios-app] main {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  /* Every full-screen PMS layer (shell, login, POS, sheets, splash) starts
+     below the status bar / Dynamic Island... */
+  html[data-pms-ios-app] .fixed.inset-0 {
+    top: env(safe-area-inset-top);
+  }
+  /* ...and that strip is painted the header colour, so the header reads as
+     running edge to edge, the same as the Android app's status bar. */
+  html[data-pms-ios-app] body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top);
+    background-color: var(--pms-status-bar);
+    z-index: 2147483647;
+    pointer-events: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import "@/components/pms/pms-ios-app.css";
 
 export const PMS_TITLE = "Plix PMS — Operations Hub";
 
@@ -6,6 +7,13 @@ export const PMS_TITLE = "Plix PMS — Operations Hub";
 export const pmsHead = {
   meta: [
     { title: PMS_TITLE },
+    // Overrides the site-wide viewport for /pms pages only (TanStack keeps the
+    // deepest route's tag per name). viewport-fit=cover lets the iOS app draw
+    // behind the status bar / Dynamic Island, with env(safe-area-inset-*)
+    // keeping content clear of it (see pms-theme.css); maximum-scale=1 stops
+    // iOS zooming in when a small-text input is focused, which left the page
+    // wider than the screen.
+    { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" },
     { name: "robots", content: "noindex, nofollow" },
     { name: "theme-color", content: "#0E231D" },
   ],

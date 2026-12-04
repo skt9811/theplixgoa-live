@@ -19,13 +19,19 @@ const config: CapacitorConfig = {
   android: {
     backgroundColor: "#0E231D",
   },
-  // iOS only (ios/, see README). "automatic" keeps the PMS header and bottom
-  // tabs clear of the notch / Dynamic Island and the home indicator, because
-  // the PMS pages don't opt into viewport-fit=cover. The background matches
-  // the launch screen so there is no white frame before the page paints.
+  // iOS only (ios/, see README). "never" makes the WebView edge-to-edge (no
+  // white strip above the header); the /pms pages opt into viewport-fit=cover
+  // and keep clear of the status bar / Dynamic Island and home indicator with
+  // env(safe-area-inset-*) (src/components/pms/pms-ios-app.css). The
+  // background is the cream the PMS's own animated splash starts on
+  // (BrandSplashScreen), shown only before the page's first paint.
+  // (StatusBar.overlaysWebView is deliberately not set: it only applies on
+  // Android and would change the Android app.)
   ios: {
-    contentInset: "automatic",
-    backgroundColor: "#0E231D",
+    contentInset: "never",
+    backgroundColor: "#F6F1EA",
+    // Safari → Develop → [iPhone] → Plix PMS can inspect the WebView.
+    webContentsDebuggingEnabled: true,
     // No Safari link-preview popups when a staff member long-presses a row.
     allowsLinkPreview: false,
   },

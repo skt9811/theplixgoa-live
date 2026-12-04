@@ -421,6 +421,14 @@ function RootComponent() {
     return () => window.clearTimeout(timeout);
   }, []);
 
+  // iOS app only: marks <html> so pms-theme.css can lay the PMS out
+  // edge-to-edge under the status bar / Dynamic Island.
+  useEffect(() => {
+    if (!isPmsRoute || Capacitor.getPlatform() !== "ios") return;
+    document.documentElement.setAttribute("data-pms-ios-app", "");
+    return () => document.documentElement.removeAttribute("data-pms-ios-app");
+  }, [isPmsRoute]);
+
   // The other half of the Android Google sign-in bridge (see
   // pms-google-button.tsx and pms_.auth.callback.tsx): the Custom Tab that
   // actually completed OAuth hands off to this app via a deep link to

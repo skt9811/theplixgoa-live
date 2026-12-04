@@ -166,10 +166,6 @@ export function PropertyHeroGallery({ images, imageKeys, videos = [], propertyNa
               href={CONCIERGE_TEL}
               onClick={(e) => {
                 e.stopPropagation();
-                trackFunnelEvent("click_call", {
-                  property_slug: propertySlug,
-                  location: "hero_gallery",
-                });
                 trackLeadClick({ channel: "call", intent: "guest_booking", propertySlug, ctaLocation: "hero_gallery" });
               }}
               aria-label="Call reservations"

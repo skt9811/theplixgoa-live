@@ -20,6 +20,8 @@ declare global {
   }
 }
 
+import { PROPERTIES } from "@/lib/plix";
+
 export const GOOGLE_ADS_ACCOUNT_ID = "AW-18001047926";
 
 /** The GA4 property's own Measurement ID (GA4 Admin → Data Streams → your
@@ -50,6 +52,30 @@ const UNTRACKED_PATH_PREFIXES = ["/pms", "/portal", "/admin", "/account", "/app-
 
 export function isUntrackedPath(pathname: string): boolean {
   return UNTRACKED_PATH_PREFIXES.some((p) => pathname.startsWith(p));
+}
+
+/** True when an event may be sent from the current page. */
+function canTrack(): boolean {
+  return typeof window !== "undefined" && typeof window.gtag === "function" && !isUntrackedPath(window.location.pathname);
+}
+
+/**
+ * gtag.js stays loaded after an in-app hop from a public page into /pms or
+ * /portal, and GA4's automatic tracking (scrolls, outbound clicks, form
+ * events) keeps listening. Google's own off switch stops GA4 and Ads from
+ * sending anything while an internal route is open. Called on every route change.
+ */
+export function setTrackingEnabledForPath(pathname: string): void {
+  if (typeof window === "undefined") return;
+  const off = isUntrackedPath(pathname);
+  const w = window as unknown as Record<string, boolean>;
+  w[`ga-disable-${GA4_MEASUREMENT_ID}`] = off;
+  w[`ga-disable-${GOOGLE_ADS_ACCOUNT_ID}`] = off;
+}
+
+/** Display name for a property slug, for event parameters. */
+export function propertyNameForSlug(slug: string | null | undefined): string | undefined {
+  return slug ? PROPERTIES.find((p) => p.slug === slug)?.name : undefined;
 }
 
 /**
@@ -109,8 +135,8 @@ export type ConversionParams = {
  * action for reporting/bidding.
  */
 export function trackConversion(conversionId: string, params?: ConversionParams): void {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-  window.gtag("event", "conversion", {
+  if (!canTrack()) return;
+  window.gtag!("event", "conversion", {
     send_to: conversionId,
     ...params,
   });
@@ -120,13 +146,11 @@ export type FunnelEventName =
   | "view_property"
   | "select_dates"
   | "check_availability"
-  | "click_book"
   | "begin_checkout"
   | "add_guest_details"
   | "add_payment_info"
+  | "checkout_error"
   | "purchase"
-  | "click_whatsapp"
-  | "click_call"
   | "submit_enquiry"
   | "view_gallery"
   | "view_reviews";
@@ -162,7 +186,7 @@ export function currentPropertySlugFromPath(): string | undefined {
 export type ConversionEventName =
   | "check_availability_open"
   | "map_location_select"
-  | "whatsapp_lead_click"
+  | "callback_open"
   | "list_property_click";
 
 /**
@@ -171,10 +195,9 @@ export type ConversionEventName =
  * and on staff-only paths, and it never throws into the click handler.
  */
 export function trackEvent(name: ConversionEventName, params: Record<string, string | number | undefined> = {}): void {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-  if (isUntrackedPath(window.location.pathname)) return;
+  if (!canTrack()) return;
   try {
-    window.gtag("event", name, { device: getDevice(), ...params });
+    window.gtag!("event", name, { device: getDevice(), ...params });
   } catch {
     // Tracking must never interfere with the CTA itself.
   }
@@ -184,9 +207,12 @@ export function trackFunnelEvent(
   name: FunnelEventName,
   params: { property_slug?: string; source?: string; [key: string]: unknown } = {},
 ): void {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-  window.gtag("event", name, {
-    property_slug: params.property_slug ?? currentPropertySlugFromPath(),
+  if (!canTrack()) return;
+  const slug = params.property_slug ?? currentPropertySlugFromPath();
+  window.gtag!("event", name, {
+    property_slug: slug,
+    property_name: propertyNameForSlug(slug),
+    page_path: window.location.pathname,
     device: getDevice(),
     source: getStoredUtmSource(),
     ...params,
@@ -278,7 +304,7 @@ function markPurchaseConversionFired(bookingId: string): void {
  * including a reload or revisit of the same URL — see the dedup helpers
  * above. Call this instead of trackConversion directly for a purchase.
  */
-export function trackPurchaseConversion(bookingId: string, value: number, currency = "INR"): void {
+export function trackPurchaseConversion(bookingId: string, value: number, currency = "INR", propertyName?: string): void {
   if (!bookingId || hasFiredPurchaseConversion(bookingId)) return;
   markPurchaseConversionFired(bookingId);
   if (GOOGLE_ADS_PURCHASE_CONVERSION_LABEL) {
@@ -288,7 +314,7 @@ export function trackPurchaseConversion(bookingId: string, value: number, curren
       transaction_id: bookingId,
     });
   }
-  trackFunnelEvent("purchase", { transaction_id: bookingId, value, currency });
+  trackFunnelEvent("purchase", { transaction_id: bookingId, value, currency, ...(propertyName ? { property_name: propertyName } : {}) });
 }
 
 /**

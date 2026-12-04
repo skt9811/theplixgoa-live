@@ -16,6 +16,12 @@ type BookingSuccessSearch = {
   payment?: string;
 };
 
+// The router parses a numeric query value ("12345") into a number, so these
+// arrive as numbers; reading them as strings only dropped them (purchase
+// value 0 in GA4 and Google Ads).
+const numberish = (v: unknown): string | undefined =>
+  typeof v === "number" && Number.isFinite(v) ? String(v) : typeof v === "string" ? v : undefined;
+
 export const Route = createFileRoute("/booking-success")({
   validateSearch: (search: Record<string, unknown>): BookingSuccessSearch => ({
     id: typeof search["id"] === "string" ? search["id"] : undefined,
@@ -23,9 +29,9 @@ export const Route = createFileRoute("/booking-success")({
     location: typeof search["location"] === "string" ? search["location"] : undefined,
     checkin: typeof search["checkin"] === "string" ? search["checkin"] : undefined,
     checkout: typeof search["checkout"] === "string" ? search["checkout"] : undefined,
-    guests: typeof search["guests"] === "string" ? search["guests"] : undefined,
-    nights: typeof search["nights"] === "string" ? search["nights"] : undefined,
-    total: typeof search["total"] === "string" ? search["total"] : undefined,
+    guests: numberish(search["guests"]),
+    nights: numberish(search["nights"]),
+    total: numberish(search["total"]),
     payment: typeof search["payment"] === "string" ? search["payment"] : undefined,
   }),
   head: () => ({
@@ -59,7 +65,7 @@ function BookingSuccess() {
   // deduped the way the conversion above is.
   useEffect(() => {
     if (!s.id) return;
-    trackPurchaseConversion(s.id, Number(s.total ?? 0));
+    trackPurchaseConversion(s.id, Number(s.total ?? 0), "INR", s.property || undefined);
     trackClarityEvent("completed_booking");
   }, [s.id, s.total]);
 

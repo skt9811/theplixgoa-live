@@ -1365,7 +1365,6 @@ function HomeFooter({ properties, onCheck, onInquire }: { properties: Property[]
             <a
               href={CONCIERGE_TEL}
               onClick={() => {
-                trackFunnelEvent("click_call", { location: "home_footer" });
                 trackLeadClick({ channel: "call", intent: "guest_booking", ctaLocation: "home_footer" });
               }}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs uppercase tracking-[0.18em] text-[#141712]"

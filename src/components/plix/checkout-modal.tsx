@@ -77,7 +77,7 @@ export function CheckoutModal({
   // one-time mount effect is exactly "checkout page reached" for this
   // modal-based flow (there's no separate /checkout route to attach it to).
   useEffect(() => {
-    trackFunnelEvent("begin_checkout", { property_slug: property.slug });
+    trackFunnelEvent("begin_checkout", { property_slug: property.slug, property_name: property.name, value: total, currency: "INR" });
     // Tags this Clarity recording so a session with "reached_checkout" but
     // no matching "completed_booking" (booking-success.tsx) is a real,
     // filterable checkout abandonment — not deduped (see trackClarityEvent's
@@ -176,10 +176,7 @@ export function CheckoutModal({
       // path from this catch block to new window.Razorpay(...).
       console.error("[RAZORPAY ORDER CREATION FAILED]", error);
       setStatus("error");
-      trackFunnelEvent("begin_checkout", {
-        property_slug: property.slug,
-        failure_reason: "checkout_error",
-      });
+      trackFunnelEvent("checkout_error", { property_slug: property.slug, stage: "create_order" });
       const message = error instanceof Error ? error.message : "We couldn't start the checkout. Please try again or contact us.";
       toast.error(message);
       return;
@@ -198,19 +195,13 @@ export function CheckoutModal({
         onSuccess: (result) => handlePaymentSuccess(order, result),
         onDismiss: () => {
           setStatus("idle");
-          trackFunnelEvent("add_payment_info", {
-            property_slug: property.slug,
-            failure_reason: "payment_abandoned",
-          });
+          trackFunnelEvent("checkout_error", { property_slug: property.slug, stage: "payment_abandoned" });
           toast.error("Payment cancelled. Your booking was not completed.");
         },
       });
     } catch (error) {
       console.error("[Razorpay Init Error]:", error);
-      trackFunnelEvent("add_payment_info", {
-        property_slug: property.slug,
-        failure_reason: "payment_failed",
-      });
+      trackFunnelEvent("checkout_error", { property_slug: property.slug, stage: "payment_failed" });
       setStatus("error");
       toast.error("Could not open Razorpay checkout. Please try again.");
     }

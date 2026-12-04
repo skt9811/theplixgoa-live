@@ -10,7 +10,6 @@ import { SmartImage } from "@/components/plix/smart-image";
 import { heroSrcSet } from "@/lib/hero-variants";
 import { PHOTO_ROOM_LABEL, categoryForImageKey } from "@/lib/photo-categories";
 import { SITE_PHONE_1, whatsappLink } from "@/lib/seo";
-import { trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
 
 const WHATSAPP_NUMBER = SITE_PHONE_1.replace(/\D/g, "");
@@ -53,7 +52,6 @@ export function SidebarHostButtons({ propertyName, propertySlug }: { propertyNam
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => {
-            trackFunnelEvent("click_whatsapp", { property_slug: propertySlug, location: "sidebar_connect_host" });
             trackLeadClick({ channel: "whatsapp", intent: "guest_booking", propertySlug, ctaLocation: "sidebar_connect_host" });
           }}
           className={btn}
@@ -241,7 +239,6 @@ export function PropertyExperienceCards({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
-              trackFunnelEvent("click_whatsapp", { property_slug: propertySlug, location: "experience_card" });
               trackLeadClick({ channel: "whatsapp", intent: "guest_booking", propertySlug, ctaLocation: "experience_card" });
             }}
             className="mt-4 inline-flex items-center justify-center rounded-lg border border-navy px-3 py-2 text-xs font-semibold text-navy transition-colors hover:bg-muted"

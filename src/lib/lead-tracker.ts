@@ -1,14 +1,9 @@
-// Client-side lead-click tracker for Call/WhatsApp CTAs across the public
-// site. Logs to the lead_clicks table (via POST /api/track-lead, non-
-// blocking) and, separately, fires a dedicated GA4 event when window.gtag
-// is present — in ADDITION to, not instead of, each call site's existing
-// trackFunnelEvent("click_call"/"click_whatsapp", ...) call (src/lib/gtag.ts),
-// which already covers funnel analytics for most of these links. This fires
-// its own lead_call/lead_whatsapp events specifically so "lead" can be
-// filtered/reported on in GA4 independently of the broader click_* funnel
-// events, without touching that existing instrumentation.
+// Client-side tracker for every Call / WhatsApp button on the public site.
+// The one place those taps are reported: it logs the tap to lead_clicks (via
+// POST /api/track-lead, non-blocking) and sends exactly one GA4 event,
+// lead_call or lead_whatsapp. Call sites must not send their own GA4 event.
 import { startCallTap } from "@/lib/call-tap";
-import { currentPropertySlugFromPath, trackEvent } from "@/lib/gtag";
+import { currentPropertySlugFromPath, GA4_MEASUREMENT_ID, isUntrackedPath, propertyNameForSlug } from "@/lib/gtag";
 
 export type LeadClickParams = {
   channel: "call" | "whatsapp";
@@ -57,19 +52,19 @@ export function trackLeadClick(params: LeadClickParams): void {
   // "Didn't connect?" callback sheet follows from that.
   if (params.channel === "call") startCallTap({ ctaLocation: params.ctaLocation, propertySlug: params.propertySlug ?? null });
 
-  if (params.channel === "whatsapp") {
-    trackEvent("whatsapp_lead_click", {
-      property_slug: params.propertySlug || currentPropertySlugFromPath(),
-      lead_type: "whatsapp",
-      cta_location: params.ctaLocation,
-    });
-  }
-
-  if (typeof window.gtag === "function") {
-    window.gtag("event", `lead_${params.channel}`, {
-      event_category: params.intent,
-      event_label: params.propertySlug || window.location.pathname,
-      cta_location: params.ctaLocation,
-    });
+  if (typeof window.gtag === "function" && !isUntrackedPath(window.location.pathname)) {
+    const slug = params.propertySlug || currentPropertySlugFromPath();
+    try {
+      window.gtag("event", `lead_${params.channel}`, {
+        send_to: GA4_MEASUREMENT_ID,
+        property_name: propertyNameForSlug(slug),
+        property_slug: slug,
+        page_path: window.location.pathname,
+        cta_location: params.ctaLocation,
+        lead_intent: params.intent,
+      });
+    } catch {
+      // Tracking must never interfere with the CTA itself.
+    }
   }
 }

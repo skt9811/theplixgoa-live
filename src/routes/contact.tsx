@@ -17,7 +17,6 @@ import {
   jsonLdScript,
   EDGE_CACHE_CONTROL_LONG,
 } from "@/lib/seo";
-import { trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
 
 export const Route = createFileRoute("/contact")({
@@ -139,7 +138,6 @@ function Contact() {
             <a
               href={CONCIERGE_TEL}
               onClick={() => {
-                trackFunnelEvent("click_call", { location: "contact_page_reservations" });
                 trackLeadClick({ channel: "call", intent: "guest_booking", ctaLocation: "contact_page_reservations" });
               }}
               className="flex items-center gap-3 text-foreground"
@@ -152,7 +150,6 @@ function Contact() {
             <a
               href={`tel:${SITE_PHONE_ENQUIRY}`}
               onClick={() => {
-                trackFunnelEvent("click_call", { location: "contact_page_enquiry" });
                 trackLeadClick({ channel: "call", intent: "general", ctaLocation: "contact_page_enquiry" });
               }}
               className="flex items-center gap-3 text-foreground"

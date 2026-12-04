@@ -6,7 +6,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, MapPin, Phone } from "lucide-react";
 import { SmartImage } from "@/components/plix/smart-image";
 import { CONCIERGE_PHONE, CONCIERGE_TEL } from "@/lib/concierge";
-import { trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
 import { resolveImages, type Property } from "@/lib/plix";
 import { isMultiRoomProperty } from "@/lib/rates";
@@ -55,7 +54,6 @@ export function ContextualVillaBanner({
   if (properties.length === 0) return null;
   const ctaLocation = `blog_villa_banner_${placement}`;
   const callTap = () => {
-    trackFunnelEvent("click_call", { location: ctaLocation });
     trackLeadClick({ channel: "call", intent: "guest_booking", propertySlug: null, ctaLocation });
   };
   return (

@@ -730,7 +730,6 @@ function PropertyDetail() {
               <a
                 href={CONCIERGE_TEL}
                 onClick={() => {
-                  trackFunnelEvent("click_call", { property_slug: property.slug, location: "concierge_line" });
                   trackLeadClick({ channel: "call", intent: "guest_booking", propertySlug: property.slug, ctaLocation: "property_hero" });
                 }}
                 className="font-medium text-primary hover:underline"
@@ -1059,7 +1058,6 @@ function PropertyDetail() {
                   openDatePicker(checkInChosen ? "book-check-out" : "book-check-in");
                   return;
                 }
-                trackFunnelEvent("click_book", { property_slug: property.slug, location: "desktop_widget" });
                 setCheckoutOpen(true);
               }}
               className="mt-4 w-full rounded-xl bg-navy px-6 py-3.5 text-base font-semibold text-navy-foreground transition-colors hover:bg-navy/90 disabled:cursor-not-allowed disabled:opacity-60 min-h-[48px]"
@@ -1124,7 +1122,6 @@ function PropertyDetail() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
-              trackFunnelEvent("click_whatsapp", { property_slug: property.slug, location: "mobile_sticky_bar" });
               trackLeadClick({ channel: "whatsapp", intent: "guest_booking", propertySlug: property.slug, ctaLocation: "sticky_bar" });
             }}
             aria-label={`WhatsApp The Plix about ${property.name}`}
@@ -1143,7 +1140,6 @@ function PropertyDetail() {
               if (!datesChosen) openDatePicker(checkInChosen ? "book-check-out" : "book-check-in");
               else document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "start" });
             } else {
-              trackFunnelEvent("click_book", { property_slug: property.slug, location: "mobile_sticky_bar" });
               setCheckoutOpen(true);
             }
           }}

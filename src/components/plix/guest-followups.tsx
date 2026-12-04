@@ -12,7 +12,7 @@ import { CALL_TAP_EVENT, CALL_TAP_START_EVENT, type CallTapDetail, type CallTapO
 import { CONCIERGE_PHONE } from "@/lib/concierge";
 import { getGuestUser, onGuestAuthChange } from "@/lib/guest-auth";
 import { formatGuestPhone, validateGuestPhone } from "@/lib/guest-phone";
-import { trackEvent } from "@/lib/gtag";
+import { trackFunnelEvent } from "@/lib/gtag";
 
 const field =
   "rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring/40 min-h-[44px]";
@@ -164,7 +164,7 @@ export function CallbackSheet() {
       });
       const data = (await res.json()) as { success?: boolean; reason?: string };
       if (!data.success) throw new Error(data.reason ?? "Could not send your request.");
-      trackEvent("whatsapp_lead_click", { property_slug: tap.propertySlug ?? undefined, lead_type: "instant_callback" });
+      trackFunnelEvent("submit_enquiry", { ...(tap.propertySlug ? { property_slug: tap.propertySlug } : {}), location: "instant_callback" });
       setState("done");
     } catch (err) {
       setState("idle");

@@ -6,7 +6,7 @@ import { whatsappLink, SITE_ADDRESS_LINE } from "@/lib/seo";
 import { PROPERTIES } from "@/lib/plix";
 import { locationSlug } from "@/lib/locations";
 import { fetchSiteConfig, type SiteConfig } from "@/lib/site-config";
-import { trackEvent, trackFunnelEvent } from "@/lib/gtag";
+import { trackEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
 
 const DESTINATIONS = ["Vagator", "Assagao", "Morjim", "Candolim", "Anjuna"];
@@ -120,7 +120,6 @@ export function SiteFooter({ fabsOnly = false }: { fabsOnly?: boolean } = {}) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {
-                    trackFunnelEvent("click_whatsapp", { location: "footer_social" });
                     trackLeadClick({ channel: "whatsapp", intent: "general", ctaLocation: "footer_social" });
                   }}
                   aria-label="WhatsApp"
@@ -194,7 +193,6 @@ export function SiteFooter({ fabsOnly = false }: { fabsOnly?: boolean } = {}) {
                 <a
                   href={`tel:${phone1}`}
                   onClick={() => {
-                    trackFunnelEvent("click_call", { location: "footer_reservations" });
                     trackLeadClick({ channel: "call", intent: "guest_booking", ctaLocation: "footer_reservations" });
                   }}
                   className="w-fit text-neutral-300 transition-colors hover:text-white"
@@ -204,7 +202,6 @@ export function SiteFooter({ fabsOnly = false }: { fabsOnly?: boolean } = {}) {
                 <a
                   href={`tel:${phone2}`}
                   onClick={() => {
-                    trackFunnelEvent("click_call", { location: "footer_enquiry" });
                     trackLeadClick({ channel: "call", intent: "general", ctaLocation: "footer_enquiry" });
                   }}
                   className="w-fit text-neutral-300 transition-colors hover:text-white"
@@ -274,7 +271,6 @@ export function SiteFooter({ fabsOnly = false }: { fabsOnly?: boolean } = {}) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => {
-            trackFunnelEvent("click_whatsapp", { location: "floating_button" });
             trackLeadClick({ channel: "whatsapp", intent: "general", ctaLocation: "floating_button" });
           }}
           aria-label="Chat on WhatsApp"

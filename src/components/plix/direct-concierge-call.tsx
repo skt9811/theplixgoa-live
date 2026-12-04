@@ -1,15 +1,13 @@
 // The concierge call CTA (+91-9009800809) in its four placements. Every
-// variant is a plain tel: link that also logs the tap (GA funnel + lead
-// tracker, which starts the dialer check and the callback sheet).
+// variant is a plain tel: link that also logs the tap (lead tracker: one GA4
+// lead_call event, plus the dialer check and the callback sheet).
 import { ArrowRight, Phone } from "lucide-react";
 import { CONCIERGE_PHONE, CONCIERGE_TEL, conciergeCopy } from "@/lib/concierge";
-import { trackFunnelEvent } from "@/lib/gtag";
 import { trackLeadClick } from "@/lib/lead-tracker";
 
 type Variant = "ribbon" | "ribbon-dark" | "card" | "card-dark" | "sidebar" | "sticky";
 
 function track(ctaLocation: string, propertySlug?: string | null) {
-  trackFunnelEvent("click_call", { ...(propertySlug ? { property_slug: propertySlug } : {}), location: ctaLocation });
   trackLeadClick({ channel: "call", intent: "guest_booking", propertySlug: propertySlug ?? null, ctaLocation });
 }
 

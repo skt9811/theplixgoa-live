@@ -29,6 +29,7 @@ import {
   CLARITY_PROJECT_ID,
   captureUtmParams,
   isUntrackedPath,
+  setTrackingEnabledForPath,
   trackPageView,
 } from "@/lib/gtag";
 import {
@@ -391,6 +392,7 @@ function RootComponent() {
   // (the inline config sets send_page_view: false). trackPageView itself
   // no-ops on internal routes.
   useEffect(() => {
+    setTrackingEnabledForPath(pathname);
     trackPageView(pathname, window.location.search);
   }, [pathname]);
 

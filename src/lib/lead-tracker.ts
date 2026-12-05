@@ -12,8 +12,38 @@ export type LeadClickParams = {
   ctaLocation: string;
 };
 
+// Lead-capture gate (lead-capture-gate.tsx). Its capture-phase click
+// listener runs before the button's own onClick and marks the tap as gated;
+// trackLeadClick then hands the button's params to the gate instead of
+// reporting the tap, and the gate reports it once the visitor has given
+// their number (reportLeadCapture). So GA4 still gets exactly one lead_*
+// event per real lead, and no "dialer not opened" check runs for a tap that
+// is waiting on the form.
+let gatedClick: { at: number; params: LeadClickParams | null } | null = null;
+
+/** Called by the gate when it intercepts a tap; returns a getter for the button's params. */
+export function beginGatedLeadClick(): () => LeadClickParams | null {
+  const entry = { at: Date.now(), params: null as LeadClickParams | null };
+  gatedClick = entry;
+  return () => entry.params;
+}
+
 export function trackLeadClick(params: LeadClickParams): void {
   if (typeof window === "undefined") return;
+  if (gatedClick && !gatedClick.params && Date.now() - gatedClick.at < 1000) {
+    gatedClick.params = params;
+    return;
+  }
+  reportLeadClick(params, { startCallCheck: true });
+}
+
+/** The visitor gave their number in the gate: report the tap now. */
+export function reportLeadCapture(params: LeadClickParams): void {
+  if (typeof window === "undefined") return;
+  reportLeadClick(params, { startCallCheck: false });
+}
+
+function reportLeadClick(params: LeadClickParams, opts: { startCallCheck: boolean }): void {
 
   const payload = JSON.stringify({
     channel: params.channel,
@@ -50,7 +80,7 @@ export function trackLeadClick(params: LeadClickParams): void {
 
   // Call taps: find out whether the dialer opened (see call-tap.ts); the
   // "Didn't connect?" callback sheet follows from that.
-  if (params.channel === "call") startCallTap({ ctaLocation: params.ctaLocation, propertySlug: params.propertySlug ?? null });
+  if (opts.startCallCheck && params.channel === "call") startCallTap({ ctaLocation: params.ctaLocation, propertySlug: params.propertySlug ?? null });
 
   if (typeof window.gtag === "function" && !isUntrackedPath(window.location.pathname)) {
     const slug = params.propertySlug || currentPropertySlugFromPath();
@@ -58,6 +88,7 @@ export function trackLeadClick(params: LeadClickParams): void {
       window.gtag("event", `lead_${params.channel}`, {
         send_to: GA4_MEASUREMENT_ID,
         property_name: propertyNameForSlug(slug),
+        property: slug,
         property_slug: slug,
         page_path: window.location.pathname,
         cta_location: params.ctaLocation,

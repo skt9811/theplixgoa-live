@@ -11,7 +11,7 @@ import { handleGuestAppHandoff } from "./lib/guest-app-auth.server";
 import { handleCallbackRequest } from "./lib/callback-request.server";
 import { handleWhatsAppRoute } from "./lib/whatsapp/routes.server";
 import { handleTrackLeadRequest } from "./lib/track-lead.server";
-import { handleAccountPhone, handleCallTap, handleInstantCallback } from "./lib/guest-leads.server";
+import { handleAccountPhone, handleCallTap, handleInstantCallback, handleLeadCapture } from "./lib/guest-leads.server";
 import { handleCallEventsWebhook } from "./lib/call-events.server";
 import { createHash } from "node:crypto";
 import { handleSitemapRequest } from "./lib/sitemap.server";
@@ -334,6 +334,14 @@ const app = {
       } catch (error) {
         console.error("[call-tap] unhandled error:", error);
         return new Response(null, { status: 204 });
+      }
+    }
+    if (url.pathname === "/api/leads/capture") {
+      try {
+        return await handleLeadCapture(request);
+      } catch (error) {
+        console.error("[lead-capture] unhandled error:", error);
+        return new Response(JSON.stringify({ success: false, reason: "Internal error" }), { status: 500, headers: { "Content-Type": "application/json" } });
       }
     }
     if (url.pathname === "/api/leads/callback-request") {

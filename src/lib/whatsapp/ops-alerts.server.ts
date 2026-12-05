@@ -386,7 +386,11 @@ const LEAD_TITLES: Record<string, string> = {
 
 export function leadAlert(lead: { type: string; name: string; phone?: string | null; email?: string | null; property?: string | null; message?: string | null; details?: Record<string, unknown> }): string {
   const title =
-    lead.details?.["instant"] === true
+    lead.details?.["capture"] === true
+      ? lead.details["channel"] === "whatsapp"
+        ? "💬 *WhatsApp Lead* · call back within 5 min if they don't message"
+        : "📞 *Call Lead* · call back within 5 min if the call didn't connect"
+      : lead.details?.["instant"] === true
       ? "🚨 *Callback Requested*"
       : lead.details?.["phoneAdded"] === true
         ? "📱 *Guest added their mobile number*"
@@ -403,6 +407,8 @@ export function leadAlert(lead: { type: string; name: string; phone?: string | n
   if (typeof page === "string" && page) lines.push(`📄 ${page}`);
   if (lead.email && lead.email !== lead.name) lines.push(`✉️ ${lead.email}`);
   if (lead.property) lines.push(`🏠 ${lead.property}`);
+  const utm = lead.details?.["utmSource"];
+  if (lead.details?.["capture"] === true && typeof utm === "string" && utm) lines.push(`🔗 Source: ${utm}`);
   const time = lead.details?.["preferredTime"];
   if (typeof time === "string" && time) lines.push(`🕒 Best time: ${time}`);
   if (lead.message) lines.push(`💬 ${lead.message.length > 400 ? `${lead.message.slice(0, 400)}…` : lead.message}`);

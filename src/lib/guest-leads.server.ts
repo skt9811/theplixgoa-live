@@ -3,6 +3,7 @@
 //   GET/POST /api/account/phone        — read / save the signed-in guest's mobile
 //   POST     /api/leads/call-tap        — one Call tap, with whether the dialer opened
 //   POST     /api/leads/callback-request — "Didn't connect? Call me back" (instant)
+//   POST     /api/leads/capture          — number given before a Call / WhatsApp tap
 // The guest's name/email/phone come from the session cookie + users table,
 // never from the request body, so an alert can't be forged to name someone.
 import { createHash } from "node:crypto";
@@ -11,7 +12,7 @@ import { saveLead } from "@/lib/leads.server";
 import { getUserPhone, setUserPhone } from "@/lib/password-auth.server";
 import { getWebDb } from "@/lib/pms-db.server";
 import { getSessionFromRequest } from "@/lib/session-cookie.server";
-import { callTapAlert, leadAlert, notifyLeads } from "@/lib/whatsapp/ops-alerts.server";
+import { callTapAlert, leadAlert, notifyLeads, propertyLabel } from "@/lib/whatsapp/ops-alerts.server";
 
 type Sql = NonNullable<ReturnType<typeof getWebDb>>;
 
@@ -195,4 +196,59 @@ export async function handleInstantCallback(req: Request): Promise<Response> {
     sourcePage: page,
   });
   return leadId ? json({ success: true }) : json({ success: false, reason: "Please call or WhatsApp us instead." }, 500);
+}
+
+const isoDate = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+
+/**
+ * The lead-capture modal (lead-capture-gate.tsx): every Call / WhatsApp tap
+ * on the public site asks for the visitor's number first. Saved as a
+ * "callback" lead and alerted to the Leads group straight away, so the team
+ * can call back within 5 minutes even if the call never connects. The row in
+ * call_taps (kind lead_capture, with the phone) lets the Heyo call-events
+ * webhook tie the incoming call to this visitor.
+ */
+export async function handleLeadCapture(req: Request): Promise<Response> {
+  if (req.method !== "POST") return json({ success: false, reason: "Method not allowed" }, 405);
+  const body = await readBody(req);
+  const phone = parseGuestPhone(body["phone"]);
+  if (!phone) return json({ success: false, reason: "Please enter a valid mobile number." }, 400);
+  const channel = body["channel"] === "whatsapp" ? "whatsapp" : "call";
+  const guest = await currentGuest(req);
+  const name = str(body["name"], 120) || guest?.name || "Website visitor";
+  const page = pagePath(body["pageUrl"]);
+  const slug = /^[a-z0-9-]{1,100}$/.test(str(body["propertySlug"], 100)) ? str(body["propertySlug"], 100) : null;
+  const checkIn = isoDate(body["checkIn"]);
+  const checkOut = isoDate(body["checkOut"]);
+  const guestsRaw = Number(body["guests"]);
+  const guests = Number.isInteger(guestsRaw) && guestsRaw > 0 && guestsRaw <= 100 ? guestsRaw : null;
+  const utmSource = str(body["utmSource"], 80) || null;
+  const ctaLocation = str(body["ctaLocation"], 80) || null;
+  const intent = str(body["intent"], 40) || null;
+
+  // Same visitor tapping again within 10 minutes: let them through, but don't
+  // save or alert again (the team already has the number).
+  const sql = getWebDb();
+  if (sql) {
+    const allowed = await logAndCheck(
+      sql,
+      { kind: "lead_capture", page, cta: ctaLocation || channel, slug, device: device(req), email: guest?.email ?? null, name, phone, ip: ipHash(req) },
+      3,
+    ).catch(() => true);
+    if (!allowed) return json({ success: true, duplicate: true });
+  }
+  if (guest && !guest.phone) await setUserPhone(guest.email, phone).catch(() => null);
+
+  const stay = [slug ? propertyLabel(slug) : null, checkIn && checkOut ? `${checkIn} → ${checkOut}` : null, guests ? `${guests} guests` : null].filter(Boolean).join(", ");
+  const leadId = await saveLead({
+    type: "callback",
+    name,
+    phone,
+    email: guest?.email ?? null,
+    property: stay || null,
+    message: `Tapped ${channel === "call" ? "Call" : "WhatsApp"}; told to expect a callback within 5 minutes if it doesn't connect.`,
+    details: { capture: true, channel, page, propertySlug: slug, checkIn, checkOut, guests, utmSource, ctaLocation, intent, device: device(req) },
+    sourcePage: page,
+  });
+  return leadId ? json({ success: true }) : json({ success: false, reason: "Could not save your number." }, 500);
 }

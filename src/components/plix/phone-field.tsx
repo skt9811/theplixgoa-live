@@ -7,6 +7,7 @@ export function PhoneField({
   onCountryCode,
   onNumber,
   autoFocus,
+  inputMode = "numeric",
   className = "",
   inputClassName = "",
 }: {
@@ -15,6 +16,7 @@ export function PhoneField({
   onCountryCode: (v: string) => void;
   onNumber: (v: string) => void;
   autoFocus?: boolean;
+  inputMode?: "numeric" | "tel";
   className?: string;
   inputClassName?: string;
 }) {
@@ -35,7 +37,7 @@ export function PhoneField({
       <input
         required
         type="tel"
-        inputMode="numeric"
+        inputMode={inputMode}
         autoComplete="tel-national"
         autoFocus={autoFocus}
         value={number}

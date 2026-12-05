@@ -18,6 +18,7 @@ import { SiteHeader } from "@/components/plix/site-header";
 import { SiteFooter } from "@/components/plix/site-footer";
 import { PmsAppHandoffBanner } from "@/components/pms/pms-app-handoff";
 import { CallbackSheet, GuestPhonePrompt } from "@/components/plix/guest-followups";
+import { LeadCaptureGate } from "@/components/plix/lead-capture-gate";
 import { Toaster } from "@/components/ui/sonner";
 import { BrandSplashScreen } from "@/components/plix/brand-splash-screen";
 import { CookieNotice } from "@/components/plix/cookie-notice";
@@ -540,6 +541,7 @@ function RootComponent() {
       <CookieNotice />
       <GuestPhonePrompt />
       <CallbackSheet />
+      <LeadCaptureGate />
       <SpeedInsights />
       <Analytics beforeSend={dropUntrackedVercelEvents} />
     </QueryClientProvider>

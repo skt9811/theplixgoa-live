@@ -362,7 +362,7 @@ export function PmsShell({ children, onLogout }: { children: ReactNode; onLogout
           {propertyDisplayName(property)}
         </p>
         <TrialBanner />
-        <main className="flex-1 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-6 md:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        <main className="flex-1 overflow-y-auto p-4 pb-[calc(1rem+var(--pms-safe-bottom,env(safe-area-inset-bottom,0px)))] md:p-6 md:pb-[calc(1.5rem+var(--pms-safe-bottom,env(safe-area-inset-bottom,0px)))]">
           {isVirtualProperty(property) && !GROUP_SCOPE_PATHS.includes(pathname.replace(/\/$/, "") || "/pms") ? (
             <GroupScopeNotice group={property} onPick={setProperty} />
           ) : (

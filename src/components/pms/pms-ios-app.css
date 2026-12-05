@@ -1,16 +1,57 @@
-/* ---- iOS app (packages/pms-mobile/ios) only ----
-   Loaded by every /pms route via pms-head.ts. __root.tsx sets data-pms-ios-app on <html> while a /pms page runs inside
-   the native iOS app, where the WebView is edge-to-edge (ios.contentInset
-   "never" + viewport-fit=cover). Android, the browser and the public site
-   never get the attribute. */
+/* ---- Plix PMS native apps (packages/pms-mobile, iOS and Android) only ----
+   Loaded by every /pms route via pms-head.ts. __root.tsx sets
+   data-pms-native-app on <html> while a /pms page runs inside either native
+   app, plus data-pms-ios-app on iOS. Both apps draw the WebView edge to edge
+   under the status bar (iOS: contentInset "never"; Android 15+: always, and
+   Capacitor 8 leaves the inset to the page once it declares viewport-fit=cover,
+   which /pms does). The browser and the public site never get either
+   attribute. */
 @media screen {
+  html[data-pms-native-app] {
+    /* Capacitor 8 on Android injects --safe-area-inset-top (0 whenever it
+       pads the WebView itself, so nothing is counted twice); iOS and newer
+       Android WebViews report it through env(). */
+    --pms-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --pms-status-bar: #0f172a; /* the header's bg-slate-900 */
+  }
+  html[data-pms-native-app][data-pms-theme="dark"] {
+    --pms-status-bar: #2a3240; /* the header's dark-theme override in pms-theme.css */
+  }
+  /* Every full-screen PMS layer (shell, login, POS, sheets, splash) starts
+     below the status bar / Dynamic Island, so the header and anything below
+     it are never clipped... */
+  html[data-pms-native-app] .fixed.inset-0 {
+    top: var(--pms-safe-top);
+  }
+  /* ...and that strip is painted the header colour, so the header reads as
+     running edge to edge behind the clock and icons. */
+  html[data-pms-native-app] body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--pms-safe-top);
+    background-color: var(--pms-status-bar);
+    z-index: 2147483647;
+    pointer-events: none;
+  }
+
+  /* Android: also stop above the navigation / gesture bar, the same space
+     the app kept clear before the page went edge to edge, so bottom-pinned
+     buttons (POS checkout, sheet actions) are never under the 3-button bar.
+     The shell's <main> then needs no bottom inset of its own. */
+  html[data-pms-native-app="android"] {
+    --pms-safe-bottom: 0px;
+  }
+  html[data-pms-native-app="android"] .fixed.inset-0 {
+    bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  }
+
+  /* iOS only. */
   html[data-pms-ios-app] {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    --pms-status-bar: #0f172a; /* the header's bg-slate-900 */
-  }
-  html[data-pms-ios-app][data-pms-theme="dark"] {
-    --pms-status-bar: #2a3240; /* the header's dark-theme override in pms-theme.css */
   }
   /* The page itself never scrolls sideways; wide grids keep their own scrollers. */
   html[data-pms-ios-app],
@@ -18,23 +59,5 @@
   html[data-pms-ios-app] main {
     max-width: 100%;
     overflow-x: hidden;
-  }
-  /* Every full-screen PMS layer (shell, login, POS, sheets, splash) starts
-     below the status bar / Dynamic Island... */
-  html[data-pms-ios-app] .fixed.inset-0 {
-    top: env(safe-area-inset-top);
-  }
-  /* ...and that strip is painted the header colour, so the header reads as
-     running edge to edge, the same as the Android app's status bar. */
-  html[data-pms-ios-app] body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: env(safe-area-inset-top);
-    background-color: var(--pms-status-bar);
-    z-index: 2147483647;
-    pointer-events: none;
   }
 }

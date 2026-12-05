@@ -422,12 +422,28 @@ function RootComponent() {
     return () => window.clearTimeout(timeout);
   }, []);
 
-  // iOS app only: marks <html> so pms-theme.css can lay the PMS out
-  // edge-to-edge under the status bar / Dynamic Island.
+  // Plix PMS native apps (iOS and Android): marks <html> so pms-ios-app.css
+  // keeps the PMS clear of the status bar. Both apps draw the WebView edge to
+  // edge (iOS contentInset "never"; Android 15+ always, and Capacitor 8 stops
+  // padding it once the page declares viewport-fit=cover, which /pms does).
+  // data-pms-ios-app adds the iOS-only text-size and sideways-scroll fixes.
   useEffect(() => {
-    if (!isPmsRoute || Capacitor.getPlatform() !== "ios") return;
-    document.documentElement.setAttribute("data-pms-ios-app", "");
-    return () => document.documentElement.removeAttribute("data-pms-ios-app");
+    if (!isPmsRoute || !Capacitor.isNativePlatform()) return;
+    const root = document.documentElement;
+    const platform = Capacitor.getPlatform();
+    root.setAttribute("data-pms-native-app", platform);
+    if (platform === "ios") root.setAttribute("data-pms-ios-app", "");
+    // Light status-bar icons over the dark header-coloured strip. Capacitor's
+    // SystemBars can otherwise pick dark icons from the light app theme.
+    if (platform === "android") {
+      void import("@capacitor/status-bar")
+        .then(({ StatusBar, Style }) => StatusBar.setStyle({ style: Style.Dark }))
+        .catch(() => undefined);
+    }
+    return () => {
+      root.removeAttribute("data-pms-native-app");
+      root.removeAttribute("data-pms-ios-app");
+    };
   }, [isPmsRoute]);
 
   // The other half of the Android Google sign-in bridge (see

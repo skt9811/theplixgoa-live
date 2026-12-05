@@ -201,8 +201,11 @@ export function LeadCaptureGate() {
       }
       return;
     }
+    // Dial on every device. Desktop browsers with a calling app (FaceTime,
+    // Phone Link, Skype) open it; without one nothing happens, and the
+    // confirmation behind it offers Copy Number and the 5-minute callback.
     setStage("done");
-    if (mobile) window.location.href = `tel:+${digits}`;
+    window.location.href = `tel:+${digits}`;
   }
 
   async function copyNumber() {

@@ -946,11 +946,11 @@ export const PROPERTIES: Property[] = [
     region: "North Goa",
     tagline: "ANJUNA, NORTH GOA • 3 BHK BOUTIQUE POOL VILLA",
     description:
-      "Contemporary sanctuary for intimate escapes. Casa Marina is an elegant 3 BHK private pool villa in Anjuna for up to 6 guests, combining modern aesthetics with cozy privacy. Featuring bespoke interior design, floor-to-ceiling glass doors, a personal pool courtyard, and tropical landscapes, it offers a tranquil garden setting minutes from Anjuna and Vagator beaches. Each of the three bathrooms carries the same attention to detail as the living spaces, and the villa's elevated position affords genuinely panoramic views across the surrounding greenery. Anjuna's famous flea market is just a six-minute drive away, making it easy to spend a morning browsing stalls before returning to the pool.",
+      "Contemporary sanctuary for intimate escapes. Casa Marina is an elegant 3 BHK private pool villa in Anjuna for up to 9 guests, combining modern aesthetics with cozy privacy. Featuring bespoke interior design, floor-to-ceiling glass doors, a personal pool courtyard, and tropical landscapes, it offers a tranquil garden setting minutes from Anjuna and Vagator beaches. Each of the three bathrooms carries the same attention to detail as the living spaces, and the villa's elevated position affords genuinely panoramic views across the surrounding greenery. Anjuna's famous flea market is just a six-minute drive away, making it easy to spend a morning browsing stalls before returning to the pool.",
     // B2 resolved: Anjuna, confirmed by the business.
-    seo_title: "Casa Marina Anjuna–Vagator — Official Website | Private 3BHK Pool Villa",
+    seo_title: "Casa Marina | 3BHK Private Pool Villa in Anjuna – Book Direct",
     seo_description:
-      "Official website of Casa Marina, Anjuna: private-pool 3BHK, sleeps 6. Best direct rate, zero OTA fees & concierge at +91-9009800809. From ₹9,500/night.",
+      "Official website of Casa Marina, Anjuna: private-pool 3BHK, sleeps 9. Best direct rate, zero OTA fees & concierge at +91-9009800809. From ₹9,500/night.",
     seo_keywords: ["3 BHK Villa Anjuna", "Boutique Pool Villa Goa", "Private Pool Villa Anjuna", "Couple Friendly Villa North Goa", "Luxury Holiday Home Anjuna"],
     enclave: "Marina Villas by The Plix",
     bedrooms: 3,
@@ -1033,10 +1033,10 @@ export const PROPERTIES: Property[] = [
     region: "North Goa",
     tagline: "ANJUNA, NORTH GOA • 4 BHK PRIVATE POOL VILLA",
     description:
-      "Contemporary sanctuary for intimate escapes and large groups. Casa Moana is a refined 4 BHK private pool villa featuring floor-to-ceiling glass doors, a personal pool courtyard, and tropical landscapes. Accommodating up to 8 guests near Anjuna and Vagator beaches, it offers panoramic pool views, premium luxury amenities, and a fully private garden setting perfect for family reunions and group celebrations. All four bedrooms come with air conditioning, and a backup power supply keeps the villa running smoothly through Goa's occasional monsoon outages. Ozran Beach — one of North Goa's most scenic viewpoints — is a short 16-minute drive, alongside the more well-known Anjuna and Vagator stretches.",
-    seo_title: "Casa Moana Anjuna — Official Website | Direct Villa & Resort Rates",
+      "Contemporary sanctuary for intimate escapes and large groups. Casa Moana is a refined 4 BHK private pool villa featuring floor-to-ceiling glass doors, a personal pool courtyard, and tropical landscapes. Accommodating up to 12 guests near Anjuna and Vagator beaches, it offers panoramic pool views, premium luxury amenities, and a fully private garden setting perfect for family reunions and group celebrations. All four bedrooms come with air conditioning, and a backup power supply keeps the villa running smoothly through Goa's occasional monsoon outages. Ozran Beach — one of North Goa's most scenic viewpoints — is a short 16-minute drive, alongside the more well-known Anjuna and Vagator stretches.",
+    seo_title: "Casa Moana | 4BHK Private Pool Villa in Anjuna – Book Direct",
     seo_description:
-      "Official website of Casa Moana, Anjuna: private-pool 4BHK, sleeps 8. Best direct rate, zero OTA fees & concierge at +91-9009800809. From ₹12,000/night.",
+      "Official website of Casa Moana, Anjuna: private-pool 4BHK, sleeps 12. Best direct rate, zero OTA fees & concierge at +91-9009800809. From ₹12,000/night.",
     seo_keywords: ["4 BHK Villa Anjuna", "Private Pool Villa Goa", "Family Villa North Goa", "Group Stay Anjuna", "Luxury Villa near Vagator Beach"],
     enclave: "Marina Villas by The Plix",
     bedrooms: 4,
@@ -1123,10 +1123,10 @@ export const PROPERTIES: Property[] = [
     region: "North Goa",
     tagline: "ANJUNA, NORTH GOA • 5 BHK GRAND POOL VILLA",
     description:
-      "Contemporary sanctuary for large groups and grand celebrations. Casa Meadows is an expansive 5 BHK luxury private pool villa designed for up to 10 guests, featuring floor-to-ceiling glass doors, a personal pool courtyard, wide lawns, and tropical landscapes. With panoramic valley views and premium concierge service, it delivers elite hospitality for unforgettable gatherings in North Goa. With five full bathrooms and free on-site parking for multiple vehicles, it's built for exactly the kind of multi-family or milestone-celebration group that needs room to spread out. Chapora Fort, known for its sunset views over the Chapora River, is a 15-minute drive away.",
-    seo_title: "Casa Meadows Anjuna — Official Website | Direct Villa & Resort Rates",
+      "Contemporary sanctuary for large groups and grand celebrations. Casa Meadows is an expansive 5 BHK luxury private pool villa designed for up to 15 guests, featuring floor-to-ceiling glass doors, a personal pool courtyard, wide lawns, and tropical landscapes. With panoramic valley views and premium concierge service, it delivers elite hospitality for unforgettable gatherings in North Goa. With five full bathrooms and free on-site parking for multiple vehicles, it's built for exactly the kind of multi-family or milestone-celebration group that needs room to spread out. Chapora Fort, known for its sunset views over the Chapora River, is a 15-minute drive away.",
+    seo_title: "Casa Meadows | 5BHK Private Pool Villa in Anjuna – Book Direct",
     seo_description:
-      "Official website of Casa Meadows, Anjuna: private-pool 5BHK, sleeps 10. Best direct rate, zero OTA fees & concierge at +91-9009800809.",
+      "Official website of Casa Meadows, Anjuna: private-pool 5BHK, sleeps 15. Best direct rate, zero OTA fees & concierge at +91-9009800809.",
     seo_keywords: ["5 BHK Villa Anjuna", "Large Group Villa Goa", "Grand Pool Villa North Goa", "Wedding Villa Anjuna", "Luxury Villa with Lawn Goa"],
     enclave: "Marina Villas by The Plix",
     bedrooms: 5,
@@ -1217,7 +1217,7 @@ export const PROPERTIES: Property[] = [
     tagline: "VAGATOR, NORTH GOA • BOUTIQUE RESORT NEAR BEACH & NIGHTLIFE",
     description:
       "A charming sanctuary in the heart of Vagator. Nestled close to Vagator Beach, Harbor Court combines classic Goan warmth with boutique comfort, featuring a swimming pool, lush garden spaces, and a full-service on-site restaurant. Situated less than 1 km from Vagator Beach and close to famous nightlife spots like Chapora Fort, it provides an ideal retreat for couples, families, and solo travelers seeking effortless coastal living.",
-    seo_title: "Harbor Court Vagator — Official Website | Boutique Resort Direct Rates",
+    seo_title: "Harbor Court | Boutique Pool Resort in Vagator – Book Direct",
     seo_description:
       "Official website of Harbor Court, Vagator: 10-room boutique pool resort near Ozran Beach. Best direct rate, zero OTA fees & concierge at +91-9009800809.",
     seo_keywords: ["3 Star Hotel Vagator", "Resort near Vagator Beach", "Hotel near Chapora Fort", "Boutique Resort North Goa", "AC Rooms Vagator"],
@@ -1321,8 +1321,8 @@ export const PROPERTIES: Property[] = [
     region: "North Goa",
     tagline: "ASSAGAO, NORTH GOA • 3 BHK LUXURY PRIVATE POOL VILLA",
     description:
-      "Exclusive private pool haven in Assagao. Set amidst lush greenery, The Plix Villa is an exclusive 3 BHK retreat designed for seamless indoor-outdoor living with a private pool and full-time caretaker. Surrounded by greenery and minutes away from Goa's finest dining cafes, the villa features a private swimming pool, landscaped gardens, high-speed Wi-Fi, fully equipped kitchen, and dedicated full-time housekeeping for up to 6 guests. Air conditioning runs throughout all three bedrooms, and three well-appointed bathrooms mean no queuing during a full house. Chapora Fort is just an 8-minute drive, with Vagator's beach clubs and sunset spots equally close at 10 minutes.",
-    seo_title: "The Plix Villa Assagao — Official Website | Private 3BHK Pool Villa",
+      "Exclusive private pool haven in Assagao. Set amidst lush greenery, The Plix Villa is an exclusive 3 BHK retreat designed for seamless indoor-outdoor living with a private pool and full-time caretaker. Surrounded by greenery and minutes away from Goa's finest dining cafes, the villa features a private swimming pool, landscaped gardens, high-speed Wi-Fi, fully equipped kitchen, and dedicated full-time housekeeping for up to 9 guests. Air conditioning runs throughout all three bedrooms, and three well-appointed bathrooms mean no queuing during a full house. Chapora Fort is just an 8-minute drive, with Vagator's beach clubs and sunset spots equally close at 10 minutes.",
+    seo_title: "The Plix Villa | 3BHK Private Pool Villa, Assagao – Book Direct",
     seo_description:
       "Official website of The Plix Villa, Assagao: private-pool 3BHK near the cafés. Best direct rate, zero OTA fees & concierge at +91-9009800809.",
     seo_keywords: ["3 BHK Villa Assagao", "Luxury Private Pool Villa Goa", "Villa in Assagao near Cafes", "Private Pool Holiday Home"],
@@ -1403,9 +1403,9 @@ export const PROPERTIES: Property[] = [
     tagline: "MORJIM, NORTH GOA • BEACHFRONT RESORT NEAR MORJIM BEACH",
     description:
       "Coastal serenity steps from Morjim Beach. A tranquil getaway defined by calm coastal vibes, modern rooms, and a sparkling pool. Located in the serene coastal enclave of Madhlawada, Morjim, Morjim Pride is a premier boutique resort just minutes from pristine Morjim Beach and the famous Olive Ridley turtle nesting grounds. The resort offers well-appointed air-conditioned rooms, a swimming pool, and delicious local and international dining — ideal for relaxing family vacations and peaceful beach getaways.",
-    seo_title: "Morjim Pride Goa — Official Website | Direct Festive & Poolside Rates",
+    seo_title: "Morjim Pride | Pool Resort near Morjim Beach – Book Direct",
     seo_description:
-      "Book Morjim Pride near Morjim Beach directly on the official Plix Goa website. Swimming pool rooms, zero OTA markup & instant concierge confirmation at +91-9009800809.",
+      "Official website of Morjim Pride, Morjim: 22-room pool resort near Morjim Beach. Best direct rate, zero OTA fees & concierge at +91-9009800809.",
     seo_keywords: ["Resort near Morjim Beach", "3 Star Hotel Morjim", "Peaceful Stay North Goa", "Hotel with Pool Morjim", "Morjim Beach Stay"],
     enclave: null,
     bedrooms: 22,
@@ -1484,7 +1484,7 @@ export const PROPERTIES: Property[] = [
     tagline: "CANDOLIM, NORTH GOA • BOUTIQUE RESORT • BOOK BY ROOM OR THE WHOLE BUNGALOW",
     description:
       "A heritage estate that books your way. Vivenda Chico is now a boutique resort with 8 individually bookable rooms (up to 3 guests each) sharing a private pool, dining halls, and sprawling lawns — book just the rooms you need, or reserve the entire bungalow (up to 24 guests) for weddings, reunions, and large group celebrations in North Goa.",
-    seo_title: "Vivenda Chico Candolim — Official Website | Luxury 8BR Private Bungalow",
+    seo_title: "Vivenda Chico | 8BHK Heritage Group Villa in Candolim, Goa",
     seo_description:
       "Official website of Vivenda Chico, Candolim: 8-room heritage bungalow for up to 24, by room or whole house. Best direct rate, zero OTA fees. +91-9009800809.",
     seo_keywords: ["8 BHK Villa Candolim", "Heritage Bungalow Goa", "Wedding Venue Candolim", "Large Group Villa North Goa", "Villa with Pool Candolim"],
@@ -1554,7 +1554,7 @@ export const PROPERTIES: Property[] = [
     tagline: "MORJIM, NORTH GOA • BEACHSIDE RESORT WITH POOL",
     description:
       "Welcome to The Plix Resort - Morjim, our serene beachside retreat just 100 meters from the ocean. Our resort features a swimming pool and chill-out area for unwinding. With 10 cozy rooms, your stay promises tranquility and scenic beauty. Wake up to the soothing sound of waves and indulge in coastal charm. The Plix Resort - Morjim offers the ideal escape for unforgettable memories by the sea.",
-    seo_title: "The Plix Resort Morjim — Official Website | Direct Beach Resort Tariff",
+    seo_title: "The Plix Resort | Beachside Pool Resort in Morjim, North Goa",
     seo_description:
       "Official website of The Plix Resort, Morjim: pool rooms by Morjim Beach from ₹4,500/night. Best direct rate, zero OTA fees & concierge at +91-9009800809.",
     seo_keywords: ["Resort near Morjim Beach", "Beachside Resort Morjim", "Swimming Pool Resort Goa", "Morjim Beach Stay", "North Goa Resort with Bar"],
@@ -1661,7 +1661,7 @@ export const PROPERTIES: Property[] = [
     tagline: "ANJUNA, NORTH GOA • 3 BHK SHARED POOL VILLA",
     description:
       "Tucked away from the bustle of the main streets, this boutique property offers a rare sense of privacy and calm, reached by a picturesque 200-meter road that winds gently through lush jungle surroundings. The journey itself sets the tone—quiet, green, and refreshing—where the sounds of traffic fade and nature takes over.",
-    seo_title: "Villa Madera Anjuna — Official Website | Direct Villa & Resort Rates",
+    seo_title: "Villa Madera | 3BHK Villa with Pool in Anjuna – Book Direct",
     seo_description:
       "Official website of Villa Madera, Anjuna: wooden-architecture 3BHK, sleeps 9, shared pool. Best direct rate, zero OTA fees & concierge at +91-9009800809.",
     seo_keywords: ["3 BHK Villa Anjuna", "Shared Pool Villa Goa", "Boutique Villa Anjuna", "Jungle Villa Goa", "North Goa Private Villa"],
@@ -1741,7 +1741,7 @@ export const PROPERTIES: Property[] = [
     tagline: "VAGATOR, NORTH GOA • 3 BHK PRIVATE POOL VILLA",
     description:
       "Welcome to our cozy and stylish villa in Vagator, North Goa, nestled in a vibrant and lively new residential society. Our home offers the perfect retreat for your North Goa adventure. As you step into our home, you'll be greeted by a serene ambiance that truly reflects the essence of Goa. The living room boasts a delightful blue sofa set, and the walls are adorned with captivating photographs of Goa, allowing you to soak in the local culture and beauty.",
-    seo_title: "Casa Serenita Vagator — Official Website | Direct Villa & Resort Rates",
+    seo_title: "Casa Serenita | 3BHK Private Pool Villa in Vagator – Book Direct",
     seo_description:
       "Official website of Casa Serenita, Vagator: private-pool 3BHK, sleeps 9. Best direct rate, zero OTA fees & concierge at +91-9009800809. From ₹10,000/night.",
     seo_keywords: ["3 BHK Villa Vagator", "Private Pool Villa Vagator", "Villa near Vagator Beach", "North Goa Private Villa", "Family Villa Goa"],

@@ -46,7 +46,10 @@ export function QuickJumpStrip() {
           <Link to="/stays/private-pool-villas" className={chip}>
             Private Pool Villas {arrow}
           </Link>
-          <Link to="/locations/$slug" params={{ slug: "morjim" }} className={chip}>
+          <Link to="/stays/3bhk-villas" className={chip}>
+            3BHK Villas {arrow}
+          </Link>
+          <Link to="/stays/boutique-resorts" className={chip}>
             Boutique Beach Resorts {arrow}
           </Link>
         </div>

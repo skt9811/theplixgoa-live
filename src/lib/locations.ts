@@ -377,7 +377,7 @@ export const LOCATION_HUBS: LocationHub[] = [
       {
         heading: "Who Assagao suits",
         paragraphs: [
-          "Assagao has one Plix stay, The Plix Villa: a 3-bedroom, 3-bathroom villa with a private pool, sleeping up to 6 guests. It suits a family, two or three couples travelling together, or a small group of friends who want a whole house to themselves rather than rooms in a resort — a bedroom and a bathroom each, air conditioning in all three bedrooms, and the pool for the hours in between plans.",
+          "Assagao has one Plix stay, The Plix Villa: a 3-bedroom, 3-bathroom villa with a private pool, sleeping up to 9 guests. It suits a family, two or three couples travelling together, or a small group of friends who want a whole house to themselves rather than rooms in a resort — a bedroom and a bathroom each, air conditioning in all three bedrooms, and the pool for the hours in between plans.",
           "You choose Assagao over the beach villages for its pace. It sits inland, among green, residential lanes, so the evenings are quieter than in Vagator or Anjuna, while both are still a short drive away when you want the sea or a night out. It's the right base for a trip where the villa is the point and the beaches are an outing, not the other way round.",
           "Day to day, the villa is looked after rather than left to you: housekeeping, 24-hour security and CCTV, power backup for Goa's occasional outages, and parking on site, which matters if you're driving yourselves around North Goa or renting a car for the week. For a group of six, that's the practical difference between a holiday home and a rental you have to manage.",
         ],
@@ -421,7 +421,7 @@ export const LOCATION_HUBS: LocationHub[] = [
     faqs: [
       {
         q: "Which Plix stay is in Assagao?",
-        a: "The Plix Villa — a 3-bedroom, 3-bathroom villa with a private pool, sleeping up to 6 guests.",
+        a: "The Plix Villa — a 3-bedroom, 3-bathroom villa with a private pool, sleeping up to 9 guests.",
       },
       {
         q: "Does Assagao have its own beach?",
@@ -433,7 +433,7 @@ export const LOCATION_HUBS: LocationHub[] = [
       },
       {
         q: "Is The Plix Villa good for a family or a small group?",
-        a: "Yes — it has 3 air-conditioned bedrooms and 3 bathrooms for up to 6 guests, a private pool, housekeeping, power backup and parking on site.",
+        a: "Yes — it has 3 air-conditioned bedrooms and 3 bathrooms for up to 9 guests, a private pool, housekeeping, power backup and parking on site.",
       },
       {
         q: "How far is Assagao from Goa's airport?",

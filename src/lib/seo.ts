@@ -233,7 +233,7 @@ export function brandJsonLd() {
     // Legal entity name (matches the footer and public/entities.json);
     // "Plix Hospitality" / "The Plix" stay as alternate names.
     name: "Plix Hospitality Private Limited",
-    alternateName: ["Plix Hospitality", "The Plix", "The Plix Goa", "Plix Goa", "Plex Goa"],
+    alternateName: ["Plix Hospitality", "The Plix", "The Plix Goa", "Plix Goa", "The PlixGo", "Plex Goa"],
     legalName: "Plix Hospitality Private Limited",
     description:
       "Luxury private pool villas, boutique resorts, and sprawling bungalows in Anjuna, Vagator, Assagao, Morjim, and Candolim, North Goa. Book direct and skip commission.",
@@ -288,13 +288,60 @@ export function brandJsonLd() {
   };
 }
 
+/**
+ * AboutPage / ContactPage for /about and /contact. Both point at the one
+ * brand entity (brandJsonLd's @id, full block on the homepage). The contact
+ * page also restates the entity's name, alternate names and phone numbers
+ * under that same @id, so the page Google reads for "The Plix Goa contact
+ * number" ties +91-9009800809 to the brand itself. No rating or reviews
+ * here (see the note at the end of brandJsonLd).
+ */
+export function brandWebPageJsonLd(input: { type: "AboutPage" | "ContactPage"; path: string; name: string; description: string }) {
+  const url = `${SITE_URL}${input.path}`;
+  const brand =
+    input.type === "ContactPage"
+      ? {
+          "@type": ["LodgingBusiness", "Organization"],
+          "@id": `${SITE_URL}/#business`,
+          name: "Plix Hospitality Private Limited",
+          alternateName: ["The Plix Goa", "Plix Goa", "The PlixGo", "The Plix", "Plix Hospitality"],
+          url: SITE_URL,
+          telephone: SITE_PHONE_1,
+          email: SITE_EMAIL,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: SITE_ADDRESS.street,
+            addressLocality: SITE_ADDRESS.city,
+            addressRegion: SITE_ADDRESS.region,
+            postalCode: SITE_ADDRESS.postalCode,
+            addressCountry: SITE_ADDRESS.country,
+          },
+          contactPoint: [
+            { "@type": "ContactPoint", telephone: SITE_PHONE_1, contactType: "reservations", areaServed: "IN", availableLanguage: ["English", "Hindi"] },
+            { "@type": "ContactPoint", telephone: SITE_PHONE_ENQUIRY, contactType: "customer service", areaServed: "IN" },
+          ],
+        }
+      : { "@id": `${SITE_URL}/#business` };
+  return {
+    "@context": "https://schema.org",
+    "@type": input.type,
+    "@id": `${url}#webpage`,
+    url,
+    name: input.name,
+    description: input.description,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#business` },
+    mainEntity: brand,
+  };
+}
+
 export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: SITE_NAME,
-    alternateName: ["The Plix Goa", "ThePlix", "Plix Goa", "Plex Goa"],
+    alternateName: ["The Plix Goa", "ThePlix", "Plix Goa", "The PlixGo", "Plix Hospitality", "Plex Goa"],
     url: `${SITE_URL}/`,
     // References brandJsonLd's own Organization entity by @id rather than
     // duplicating its fields — same pattern vacationRentalJsonLd's

@@ -13,6 +13,9 @@ const DESTINATIONS = ["Vagator", "Assagao", "Morjim", "Candolim", "Anjuna"];
 const COLLECTIONS = [
   { label: "All Properties", to: "/stays" as const },
   { label: "Private Pool Villas", to: "/stays/private-pool-villas" as const },
+  { label: "3BHK Villas", to: "/stays/3bhk-villas" as const },
+  { label: "4BHK & 5BHK Villas", to: "/stays/4bhk-5bhk-villas" as const },
+  { label: "Boutique Resorts", to: "/stays/boutique-resorts" as const },
   { label: "Large Group Stays", to: "/stays/large-groups" as const },
   { label: "Pet-Friendly Villas", to: "/stays/pet-friendly-villas" as const },
 ];

@@ -18,21 +18,25 @@ import {
   canonicalUrl,
   jsonLdScript,
   breadcrumbJsonLd,
+  brandWebPageJsonLd,
   EDGE_CACHE_CONTROL_LONG,
   SITE_ADDRESS_LINE,
 } from "@/lib/seo";
 
+const ABOUT_TITLE = "About The Plix Goa | Plix Hospitality, North Goa Villas";
+const ABOUT_DESCRIPTION =
+  "The Plix Goa is run by Plix Hospitality, a Goa-based team hosting private pool villas and boutique resorts in Anjuna, Vagator, Assagao, Morjim and Candolim.";
+
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About Plix Hospitality | Luxury Stays & Villas in Goa" },
+      { title: ABOUT_TITLE },
       {
         name: "description",
-        content:
-          "Learn about Plix Hospitality. We provide premium private villas, boutique resorts, and curated stays across North Goa with personalized service.",
+        content: ABOUT_DESCRIPTION,
       },
       { name: "robots", content: "index, follow" },
-      { property: "og:title", content: "About Plix Hospitality | Luxury Stays & Villas in Goa" },
+      { property: "og:title", content: ABOUT_TITLE },
       {
         property: "og:description",
         content: "Meet the team behind The Plix Goa's handpicked luxury villas in North Goa.",
@@ -42,10 +46,15 @@ export const Route = createFileRoute("/about")({
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:image", content: `${SITE_URL}/og-home.jpg` },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "About Plix Hospitality | Luxury Stays & Villas in Goa" },
+      { name: "twitter:title", content: ABOUT_TITLE },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/about") }],
     scripts: [
+      {
+        type: "application/ld+json",
+        id: "about-page-jsonld",
+        children: jsonLdScript(brandWebPageJsonLd({ type: "AboutPage", path: "/about", name: ABOUT_TITLE, description: ABOUT_DESCRIPTION })),
+      },
       {
         type: "application/ld+json",
         id: "about-breadcrumb-jsonld",

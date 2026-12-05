@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Users, ChefHat, Trees, BedDouble } from "lucide-react";
 import { PropertyCard } from "@/components/plix/property-card";
+import { MoreCollections } from "@/components/plix/stay-collection";
 import { propertiesQuery, usePropertiesLiveRefresh } from "@/lib/plix-queries";
 import type { Property } from "@/lib/plix";
 import {
@@ -159,23 +160,7 @@ function LargeGroupsHub() {
         )}
       </section>
 
-      <section className="mt-16">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.28em] text-primary">Looking for something smaller?</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link
-            to="/stays/private-pool-villas"
-            className="rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground/80 transition-colors hover:bg-accent hover:text-accent-foreground"
-          >
-            Private Pool Villas
-          </Link>
-          <Link
-            to="/stays"
-            className="rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground/80 transition-colors hover:bg-accent hover:text-accent-foreground"
-          >
-            All Stays
-          </Link>
-        </div>
-      </section>
+      <MoreCollections current="/stays/large-groups" />
     </div>
   );
 }

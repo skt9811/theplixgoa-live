@@ -5,7 +5,8 @@
       "@type": "LodgingBusiness",
       "@id": "https://theplixgoa.com/#business",
       "name": "Plix Hospitality Private Limited",
-      "alternateName": "The Plix",
+      "alternateName": ["The Plix", "The Plix Goa", "Plix Goa", "The PlixGo", "Plix Hospitality"],
+      "telephone": "+91-9009800809",
       "url": "https://theplixgoa.com",
       "logo": "https://theplixgoa.com/Plix_Transparent_(1).png",
       "address": {

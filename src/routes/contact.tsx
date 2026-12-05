@@ -14,36 +14,45 @@ import {
   SITE_ADDRESS_LINE,
   canonicalUrl,
   breadcrumbJsonLd,
+  brandWebPageJsonLd,
   jsonLdScript,
   EDGE_CACHE_CONTROL_LONG,
 } from "@/lib/seo";
+
+const CONTACT_TITLE = "Contact The Plix Goa | Call +91-9009800809 for Villa Bookings";
+const CONTACT_DESCRIPTION =
+  "Contact The Plix Goa (Plix Hospitality) for direct villa and resort bookings in North Goa. Call or WhatsApp our concierge on +91-9009800809.";
 import { trackLeadClick } from "@/lib/lead-tracker";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact The Plix Goa | Villa Reservations & Inquiries" },
+      { title: CONTACT_TITLE },
       {
         name: "description",
-        content:
-          "Get in touch with Plix Hospitality for direct villa bookings, private events, and retreat inquiries in North Goa. Quick response guaranteed.",
+        content: CONTACT_DESCRIPTION,
       },
       { name: "robots", content: "index, follow" },
-      { property: "og:title", content: "Contact The Plix Goa | Villa Reservations & Inquiries" },
+      { property: "og:title", content: CONTACT_TITLE },
       {
         property: "og:description",
-        content: "Get in touch with Plix Hospitality for direct villa bookings, private events, and retreat inquiries in North Goa. Quick response guaranteed.",
+        content: CONTACT_DESCRIPTION,
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/contact` },
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:image", content: `${SITE_URL}/og-home.jpg` },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Contact The Plix Goa — Luxury Villa Reservations" },
+      { name: "twitter:title", content: CONTACT_TITLE },
       { name: "twitter:image", content: `${SITE_URL}/og-home.jpg` },
     ],
     links: [{ rel: "canonical", href: canonicalUrl("/contact") }],
     scripts: [
+      {
+        type: "application/ld+json",
+        id: "contact-page-jsonld",
+        children: jsonLdScript(brandWebPageJsonLd({ type: "ContactPage", path: "/contact", name: CONTACT_TITLE, description: CONTACT_DESCRIPTION })),
+      },
       {
         type: "application/ld+json",
         id: "contact-breadcrumb-jsonld",

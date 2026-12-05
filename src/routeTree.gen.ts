@@ -51,6 +51,9 @@ import { Route as PortalIndexRouteImport } from './routes/portal/index'
 import { Route as PortalDashboardRouteImport } from './routes/portal/dashboard'
 import { Route as PortalLoginRouteImport } from './routes/portal/login'
 import { Route as PropertiesSlugRouteImport } from './routes/properties.$slug'
+import { Route as Stays3bhkVillasRouteImport } from './routes/stays_.3bhk-villas'
+import { Route as Stays4bhk5bhkVillasRouteImport } from './routes/stays_.4bhk-5bhk-villas'
+import { Route as StaysBoutiqueResortsRouteImport } from './routes/stays_.boutique-resorts'
 import { Route as StaysLargeGroupsRouteImport } from './routes/stays_.large-groups'
 import { Route as StaysPetFriendlyVillasRouteImport } from './routes/stays_.pet-friendly-villas'
 import { Route as StaysPrivatePoolVillasRouteImport } from './routes/stays_.private-pool-villas'
@@ -295,6 +298,21 @@ const PropertiesSlugRoute = PropertiesSlugRouteImport.update({
   path: '/properties/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Stays3bhkVillasRoute = Stays3bhkVillasRouteImport.update({
+  id: '/stays_/3bhk-villas',
+  path: '/stays/3bhk-villas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Stays4bhk5bhkVillasRoute = Stays4bhk5bhkVillasRouteImport.update({
+  id: '/stays_/4bhk-5bhk-villas',
+  path: '/stays/4bhk-5bhk-villas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaysBoutiqueResortsRoute = StaysBoutiqueResortsRouteImport.update({
+  id: '/stays_/boutique-resorts',
+  path: '/stays/boutique-resorts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaysLargeGroupsRoute = StaysLargeGroupsRouteImport.update({
   id: '/stays_/large-groups',
   path: '/stays/large-groups',
@@ -505,6 +523,9 @@ export interface FileRoutesByFullPath {
   '/portal/dashboard': typeof PortalDashboardRoute
   '/portal/login': typeof PortalLoginRoute
   '/properties/$slug': typeof PropertiesSlugRoute
+  '/stays/3bhk-villas': typeof Stays3bhkVillasRoute
+  '/stays/4bhk-5bhk-villas': typeof Stays4bhk5bhkVillasRoute
+  '/stays/boutique-resorts': typeof StaysBoutiqueResortsRoute
   '/stays/large-groups': typeof StaysLargeGroupsRoute
   '/stays/pet-friendly-villas': typeof StaysPetFriendlyVillasRoute
   '/stays/private-pool-villas': typeof StaysPrivatePoolVillasRoute
@@ -579,6 +600,9 @@ export interface FileRoutesByTo {
   '/portal/dashboard': typeof PortalDashboardRoute
   '/portal/login': typeof PortalLoginRoute
   '/properties/$slug': typeof PropertiesSlugRoute
+  '/stays/3bhk-villas': typeof Stays3bhkVillasRoute
+  '/stays/4bhk-5bhk-villas': typeof Stays4bhk5bhkVillasRoute
+  '/stays/boutique-resorts': typeof StaysBoutiqueResortsRoute
   '/stays/large-groups': typeof StaysLargeGroupsRoute
   '/stays/pet-friendly-villas': typeof StaysPetFriendlyVillasRoute
   '/stays/private-pool-villas': typeof StaysPrivatePoolVillasRoute
@@ -655,6 +679,9 @@ export interface FileRoutesById {
   '/portal/dashboard': typeof PortalDashboardRoute
   '/portal/login': typeof PortalLoginRoute
   '/properties/$slug': typeof PropertiesSlugRoute
+  '/stays_/3bhk-villas': typeof Stays3bhkVillasRoute
+  '/stays_/4bhk-5bhk-villas': typeof Stays4bhk5bhkVillasRoute
+  '/stays_/boutique-resorts': typeof StaysBoutiqueResortsRoute
   '/stays_/large-groups': typeof StaysLargeGroupsRoute
   '/stays_/pet-friendly-villas': typeof StaysPetFriendlyVillasRoute
   '/stays_/private-pool-villas': typeof StaysPrivatePoolVillasRoute
@@ -734,6 +761,9 @@ export interface FileRouteTypes {
     | '/portal/dashboard'
     | '/portal/login'
     | '/properties/$slug'
+    | '/stays/3bhk-villas'
+    | '/stays/4bhk-5bhk-villas'
+    | '/stays/boutique-resorts'
     | '/stays/large-groups'
     | '/stays/pet-friendly-villas'
     | '/stays/private-pool-villas'
@@ -808,6 +838,9 @@ export interface FileRouteTypes {
     | '/portal/dashboard'
     | '/portal/login'
     | '/properties/$slug'
+    | '/stays/3bhk-villas'
+    | '/stays/4bhk-5bhk-villas'
+    | '/stays/boutique-resorts'
     | '/stays/large-groups'
     | '/stays/pet-friendly-villas'
     | '/stays/private-pool-villas'
@@ -883,6 +916,9 @@ export interface FileRouteTypes {
     | '/portal/dashboard'
     | '/portal/login'
     | '/properties/$slug'
+    | '/stays_/3bhk-villas'
+    | '/stays_/4bhk-5bhk-villas'
+    | '/stays_/boutique-resorts'
     | '/stays_/large-groups'
     | '/stays_/pet-friendly-villas'
     | '/stays_/private-pool-villas'
@@ -945,6 +981,9 @@ export interface RootRouteChildren {
   PmsLoginRoute: typeof PmsLoginRoute
   PmsOnboardingRoute: typeof PmsOnboardingRoute
   PropertiesSlugRoute: typeof PropertiesSlugRoute
+  Stays3bhkVillasRoute: typeof Stays3bhkVillasRoute
+  Stays4bhk5bhkVillasRoute: typeof Stays4bhk5bhkVillasRoute
+  StaysBoutiqueResortsRoute: typeof StaysBoutiqueResortsRoute
   StaysLargeGroupsRoute: typeof StaysLargeGroupsRoute
   StaysPetFriendlyVillasRoute: typeof StaysPetFriendlyVillasRoute
   StaysPrivatePoolVillasRoute: typeof StaysPrivatePoolVillasRoute
@@ -1248,6 +1287,27 @@ declare module '@tanstack/react-router' {
       path: '/properties/$slug'
       fullPath: '/properties/$slug'
       preLoaderRoute: typeof PropertiesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stays_/3bhk-villas': {
+      id: '/stays_/3bhk-villas'
+      path: '/stays/3bhk-villas'
+      fullPath: '/stays/3bhk-villas'
+      preLoaderRoute: typeof Stays3bhkVillasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stays_/4bhk-5bhk-villas': {
+      id: '/stays_/4bhk-5bhk-villas'
+      path: '/stays/4bhk-5bhk-villas'
+      fullPath: '/stays/4bhk-5bhk-villas'
+      preLoaderRoute: typeof Stays4bhk5bhkVillasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stays_/boutique-resorts': {
+      id: '/stays_/boutique-resorts'
+      path: '/stays/boutique-resorts'
+      fullPath: '/stays/boutique-resorts'
+      preLoaderRoute: typeof StaysBoutiqueResortsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stays_/large-groups': {
@@ -1644,6 +1704,9 @@ const rootRouteChildren: RootRouteChildren = {
   PmsLoginRoute: PmsLoginRoute,
   PmsOnboardingRoute: PmsOnboardingRoute,
   PropertiesSlugRoute: PropertiesSlugRoute,
+  Stays3bhkVillasRoute: Stays3bhkVillasRoute,
+  Stays4bhk5bhkVillasRoute: Stays4bhk5bhkVillasRoute,
+  StaysBoutiqueResortsRoute: StaysBoutiqueResortsRoute,
   StaysLargeGroupsRoute: StaysLargeGroupsRoute,
   StaysPetFriendlyVillasRoute: StaysPetFriendlyVillasRoute,
   StaysPrivatePoolVillasRoute: StaysPrivatePoolVillasRoute,

@@ -20,6 +20,7 @@ import { PROPERTY_REVIEWS } from "@/lib/property-reviews-data";
 import { PropertyHeroGallery } from "@/components/plix/property-hero-gallery";
 import { PropertyKeyFacts } from "@/components/plix/property-key-facts";
 import { locationSlug, postMentionsLocation } from "@/lib/locations";
+import { collectionForProperty } from "@/components/plix/stay-collection";
 import { blogSummariesQuery } from "@/lib/blog";
 import { PropertySubNav, SUB_NAV_HEIGHT } from "@/components/plix/property-sub-nav";
 import { PropertyQuickFacts } from "@/components/plix/property-quick-facts";
@@ -812,6 +813,14 @@ function PropertyDetail() {
               >
                 More on staying in {property.location} →
               </Link>
+              {(() => {
+                const collection = collectionForProperty(property);
+                return collection ? (
+                  <Link to={collection.path} className="font-medium text-primary hover:underline">
+                    More {collection.crumb} in Goa →
+                  </Link>
+                ) : null;
+              })()}
               {relatedPosts.map((post) => (
                 <Link
                   key={post.id}

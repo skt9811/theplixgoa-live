@@ -1,6 +1,8 @@
 {
   "crons": [
-    { "path": "/api/cron/daily-ops-report", "schedule": "30 14 * * *" }
+    { "path": "/api/cron/daily-ops-report", "schedule": "30 14 * * *" },
+    { "path": "/api/cron/vagator-availability-reminder", "schedule": "30 4 * * *" },
+    { "path": "/api/cron/accounts-reminder", "schedule": "30 15 * * *" }
   ],
   "headers": [
     {

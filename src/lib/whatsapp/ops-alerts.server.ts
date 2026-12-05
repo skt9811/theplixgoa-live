@@ -164,6 +164,23 @@ export async function queueOps(text: string, group: AlertGroup = "ops"): Promise
   }
 }
 
+/** Adds an alert to the outbox for an explicit group JID, bypassing the
+ * "ops"/"leads" abstraction — for fixed internal-business groups (accounts,
+ * availability reminders) that aren't the general ops/leads targets.
+ * Returns false if it could not be queued. */
+export async function queueToGroupJid(text: string, jid: string): Promise<boolean> {
+  const sql = getWebDb();
+  if (!sql) return false;
+  try {
+    await ensureOutbox(sql);
+    await sql`INSERT INTO public.whatsapp_outbox (text, group_jid) VALUES (${text.slice(0, 4000)}, ${jid})`;
+    return true;
+  } catch (err) {
+    console.error("[whatsapp] could not queue alert:", err instanceof Error ? err.message : err);
+    return false;
+  }
+}
+
 /** Queue an alert for the ops group and send it in the background. Never throws. */
 export async function notifyOps(text: string, group: AlertGroup = "ops"): Promise<void> {
   if (!(await queueOps(text, group))) return;

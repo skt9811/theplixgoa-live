@@ -6,8 +6,13 @@
 //   GET /api/whatsapp/test    — sends a test message to the group
 //   GET /api/cron/daily-ops-report — 8 PM IST manifest (check-ins/outs, in-house)
 //                                    + property-wise income for today
+//   GET /api/cron/vagator-availability-reminder — 10 AM IST room-availability
+//                                                  nudge to Harbor Court Vagator
+//   GET /api/cron/accounts-reminder — 9 PM IST debit/credit entry nudge to
+//                                      Harbor Court Account + Marina Villas Accounts
 import { getPmsDb, getWebDb } from "@/lib/pms-db.server";
 import { dailyIncomeReport, dailyOpsReport, drainOpsOutbox, listWhatsAppGroups, queueOps, startWhatsAppPairing } from "@/lib/whatsapp/ops-alerts.server";
+import { ACCOUNTS_REMINDERS, HARBOR_COURT_VAGATOR_REMINDER, sendScheduledReminders } from "@/lib/whatsapp/scheduled-reminders.server";
 
 function authorized(req: Request): Response | null {
   const secret = process.env["CRON_SECRET"];
@@ -152,6 +157,22 @@ export async function handleWhatsAppRoute(req: Request, pathname: string): Promi
     await queueOps(`✅ Plix *leads* alerts are connected (${at}).`, "leads");
     try {
       return json(await drainOpsOutbox());
+    } catch (err) {
+      return json({ error: err instanceof Error ? err.message : String(err) }, 500);
+    }
+  }
+
+  if (pathname === "/api/cron/vagator-availability-reminder") {
+    try {
+      return json(await sendScheduledReminders([HARBOR_COURT_VAGATOR_REMINDER]));
+    } catch (err) {
+      return json({ error: err instanceof Error ? err.message : String(err) }, 500);
+    }
+  }
+
+  if (pathname === "/api/cron/accounts-reminder") {
+    try {
+      return json(await sendScheduledReminders(ACCOUNTS_REMINDERS));
     } catch (err) {
       return json({ error: err instanceof Error ? err.message : String(err) }, 500);
     }

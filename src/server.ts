@@ -304,7 +304,7 @@ const app = {
         });
       }
     }
-    if (url.pathname.startsWith("/api/whatsapp/") || url.pathname === "/api/cron/daily-ops-report") {
+    if (url.pathname.startsWith("/api/whatsapp/") || url.pathname.startsWith("/api/cron/")) {
       try {
         return await handleWhatsAppRoute(request, url.pathname);
       } catch (error) {
